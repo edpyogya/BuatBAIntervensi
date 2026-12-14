@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Berita Acara Closing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Styling dokumen resmi Berita Acara Revisi Data */
+    .ba-document-sheet {
+      width: 794px;
+      min-height: 1122px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #000000;
+      padding: 28px 44px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      line-height: 1.38;
+      font-size: 11.5px;
+      box-sizing: border-box;
+    }
+
+    .ba-doc-header {
+      text-align: center;
+      border-bottom: 1.5px solid #000000;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ba-doc-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin: 0;
+      color: #000000;
+    }
+
+    .ba-group-heading {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .ba-field-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+    }
+
+    .ba-field-table td {
+      padding: 2.5px 2px;
+      vertical-align: top;
+      color: #000000;
+    }
+
+    .ba-field-label {
+      width: 138px;
+      font-weight: 400;
+      color: #000000;
+    }
+
+    .ba-field-sep {
+      width: 14px;
+      text-align: center;
+      font-weight: 400;
+    }
+
+    .ba-field-value {
+      width: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      color: #000000;
+    }
+
+    .ba-spacer-row td {
+      height: 8px;
+      padding: 0;
+    }
+
+    .ba-sig-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-top: 12px;
+      font-size: 10px;
+      color: #000000;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .ba-sig-table th,
+    .ba-sig-table td {
+      border: 1px solid #000000;
+      text-align: center;
+      vertical-align: top;
+      padding: 5px 6px;
+      width: 33.3333%;
+    }
+
+    .ba-sig-group-title {
+      font-weight: 700;
+      font-size: 10.5px;
+      background: #ffffff;
+      padding: 4px 6px !important;
+    }
+
+    .ba-sig-date {
+      font-size: 9.5px;
+      margin-bottom: 34px;
+    }
+
+    .ba-sig-line {
+      font-size: 10px;
+      letter-spacing: 0.01em;
+      margin-bottom: 2px;
+    }
+
+    .ba-sig-role {
+      font-size: 9.5px;
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    .ba-notes-box {
+      margin-top: 6px;
+      font-size: 8px;
+      line-height: 1.35;
+      color: #000000;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .ba-sig-table th,
+    .ba-sig-table td {
+      border: 1px solid #000000;
+      text-align: center;
+      vertical-align: top;
+      padding: 6px 8px;
+      width: 33.3333%;
+    }
+
+    .ba-sig-group-title {
+      font-weight: 700;
+      font-size: 11px;
+      background: #ffffff;
+      padding: 5px 8px !important;
+    }
+
+    .ba-sig-date {
+      font-size: 10px;
+      margin-bottom: 44px;
+    }
+
+    .ba-sig-line {
+      font-size: 10.5px;
+      letter-spacing: 0.01em;
+      margin-bottom: 3px;
+    }
+
+    .ba-sig-role {
+      font-size: 10px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .ba-notes-box {
+      margin-top: 8px;
+      font-size: 8.5px;
+      line-height: 1.4;
+      color: #000000;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .ba-notes-title {
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .ba-notes-list {
+      margin: 0;
+      padding-left: 14px;
+    }
+
+    .ba-notes-list li {
+      margin-bottom: 1px;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #ba-print-area,
+      #ba-print-area * {
+        visibility: visible !important;
+      }
+      #ba-print-area {
+        position: static !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .ba-document-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 16px 24px !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+    }
+
+    /* Wadah offscreen khusus render PDF agar tidak terpotong scroll atau modal */
+    #ba-pdf-capture-host {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 794px;
+      min-height: 1122px;
+      overflow: visible;
+      background: #ffffff;
+      z-index: -9999;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <!-- Toast Notifikasi -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Halaman Login -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden">
+      <div class="bg-slate-900 px-7 py-6 text-white">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Portal Berita Acara Closing
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight">Masuk ke Aplikasi</h1>
+        <p class="text-slate-300 text-xs mt-1 leading-relaxed">
+          Akses menu disesuaikan otomatis berdasarkan <span class="font-semibold text-white">ROLE</span> pada tabel <code class="text-indigo-200">LogUSer</code>.
+        </p>
+      </div>
+
+      <form id="login-form" class="p-7 space-y-4" novalidate>
+        <div>
+          <label for="login-user" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            USER
+          </label>
+          <input
+            id="login-user"
+            type="text"
+            autocomplete="username"
+            placeholder="Masukkan USER"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            required
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            PASSWORD
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Masukkan PASSWORD"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            required
+          />
+        </div>
+
+        <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
+
+        <button
+          id="login-submit-btn"
+          type="submit"
+          class="w-full rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-bold text-sm py-3 px-4 transition shadow-md shadow-indigo-600/20 cursor-pointer"
+        >
+          Login
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Halaman Utama Aplikasi -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-sm shrink-0">
+            BA
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm sm:text-base font-extrabold tracking-tight truncate">
+              Berita Acara Closing
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">
+              Manajemen Dokumen &amp; Riwayat Closing Toko
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigasi Menu Utama -->
+        <nav class="flex items-center gap-1.5 sm:gap-2">
+          <button
+            id="nav-input"
+            type="button"
+            data-menu="input"
+            class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Input BA
+          </button>
+          <button
+            id="nav-dashboard"
+            type="button"
+            data-menu="dashboard"
+            class="nav-tab-btn hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Dashboard
+          </button>
+          <button
+            id="nav-admin"
+            type="button"
+            data-menu="admin"
+            class="nav-tab-btn hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer"
+          >
+            Admin
+          </button>
+        </nav>
+
+        <!-- Informasi Profil User (Nama dibaca dari Mastertoko) -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="text-right leading-tight">
+            <div id="header-user-display" class="text-xs sm:text-sm font-extrabold text-white"></div>
+            <div id="header-role-display" class="text-[11px] text-slate-400"></div>
+          </div>
+          <span
+            id="header-role-badge"
+            class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-900/70 text-emerald-300 border border-emerald-700/60"
+          ></span>
+          <button
+            id="logout-btn"
+            type="button"
+            class="rounded-xl bg-slate-800 hover:bg-rose-600 text-white text-xs font-bold px-3 py-2 border border-slate-700 transition cursor-pointer"
+          >
+            Keluar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- PANEL 1: INPUT BERITA ACARA & RIWAYAT -->
+      <section id="panel-input" class="menu-panel space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+            <div>
+              <h2 id="ba-form-heading" class="text-lg font-extrabold text-slate-900">
+                Form Input Berita Acara Revisi Data
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Lengkapi field Pihak yang mengajukan &amp; Pihak IT sesuai format Berita Acara Revisi Data, lalu simpan atau preview PDF.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="ba-edit-indicator" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                Mode Edit Data
+              </span>
+              <button
+                id="ba-cancel-edit-btn"
+                type="button"
+                class="hidden rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold px-3 py-2 transition cursor-pointer"
+              >
+                Batal Edit
+              </button>
+              <button
+                id="ba-reset-form-btn"
+                type="button"
+                class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 transition cursor-pointer"
+              >
+                Reset Form
+              </button>
+            </div>
+          </div>
+
+          <form id="ba-form" class="space-y-4" novalidate>
+            <input type="hidden" id="ba-edit-id" value="" />
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-800 border-b border-slate-200 pb-2">
+                Pihak yang mengajukan
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label for="ba-tanggal" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Tanggal dibuat
+                  </label>
+                  <input
+                    id="ba-tanggal"
+                    type="date"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label for="ba-kdtk" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Kode Toko (kdtk)
+                  </label>
+                  <select
+                    id="ba-kdtk"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    required
+                  >
+                    <option value="">-- Pilih Kode Toko --</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="ba-namatoko" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Nama Toko
+                  </label>
+                  <input
+                    id="ba-namatoko"
+                    type="text"
+                    readonly
+                    placeholder="Otomatis terisi dari Mastertoko"
+                    class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-semibold text-slate-700 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label for="ba-bagian" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Bagian
+                  </label>
+                  <input
+                    id="ba-bagian"
+                    type="text"
+                    placeholder="Contoh: Operasional / Backoffice"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="ba-unit" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                  Unit
+                </label>
+                <input
+                  id="ba-unit"
+                  type="text"
+                  placeholder="contoh : Toko / Dept apa ?"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
+                />
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="ba-permohonan" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Permohonan
+                  </label>
+                  <textarea
+                    id="ba-permohonan"
+                    rows="3"
+                    placeholder="Uraikan permohonan revisi data / closing tanggal berapa..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    required
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label for="ba-alasan" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Alasan
+                  </label>
+                  <textarea
+                    id="ba-alasan"
+                    rows="3"
+                    placeholder="Jelaskan alasan terjadinya revisi data..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    required
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="ba-seharusnya" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Seharusnya
+                  </label>
+                  <textarea
+                    id="ba-seharusnya"
+                    rows="3"
+                    placeholder="Tuliskan kondisi atau data yang seharusnya..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    required
+                  ></textarea>
+                </div>
+
+                <div>
+                  <label for="ba-komitmen" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Komitmen Anda
+                  </label>
+                  <textarea
+                    id="ba-komitmen"
+                    rows="3"
+                    placeholder="Tuliskan komitmen perbaikan atau tindak lanjut..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    required
+                  ></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+              <button
+                id="ba-preview-draft-btn"
+                type="button"
+                class="rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold px-4 py-2.5 transition cursor-pointer"
+              >
+                Preview PDF Form
+              </button>
+              <button
+                id="ba-submit-btn"
+                type="submit"
+                class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 shadow-md shadow-indigo-600/20 transition cursor-pointer"
+              >
+                Simpan Berita Acara
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Riwayat logBeritaAcara -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+            <div>
+              <h3 id="history-heading" class="text-base sm:text-lg font-extrabold text-slate-900">
+                Riwayat logBeritaAcara
+              </h3>
+              <p id="history-subtitle" class="text-xs text-slate-500 mt-0.5">
+                Menampilkan data Berita Acara sesuai hak akses akun yang sedang login.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input
+                id="history-search"
+                type="text"
+                placeholder="Cari ID, kdtk, nama toko..."
+                class="rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+              <button
+                id="refresh-sync-btn"
+                type="button"
+                class="rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold px-3 py-2 transition cursor-pointer"
+              >
+                Sync Sheet
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                  <th class="py-3 px-3 font-bold">ID / Tanggal</th>
+                  <th class="py-3 px-3 font-bold">Toko</th>
+                  <th class="py-3 px-3 font-bold">Bagian &amp; Unit</th>
+                  <th class="py-3 px-3 font-bold">Permohonan</th>
+                  <th class="py-3 px-3 font-bold">Dibuat Oleh</th>
+                  <th class="py-3 px-3 font-bold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: DASHBOARD (KHUSUS ADMIN) -->
+      <section id="panel-dashboard" class="menu-panel hidden space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Berita Acara</div>
+            <div id="stat-total-ba" class="text-3xl font-extrabold text-slate-900 mt-2">0</div>
+            <div class="text-xs text-slate-500 mt-1">Seluruh logBeritaAcara</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Master Toko</div>
+            <div id="stat-total-toko" class="text-3xl font-extrabold text-indigo-600 mt-2">0</div>
+            <div class="text-xs text-slate-500 mt-1">Data tabel Mastertoko</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Akun Pengguna</div>
+            <div id="stat-total-user" class="text-3xl font-extrabold text-emerald-600 mt-2">0</div>
+            <div class="text-xs text-slate-500 mt-1">Data tabel LogUSer</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Toko Teraktif</div>
+            <div id="stat-top-toko" class="text-lg font-extrabold text-slate-900 mt-2 truncate">-</div>
+            <div id="stat-top-toko-count" class="text-xs text-slate-500 mt-1">0 laporan</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 mb-4">
+            Semua Log Berita Acara (Tampilan Admin)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                  <th class="py-3 px-3 font-bold">ID</th>
+                  <th class="py-3 px-3 font-bold">Tanggal</th>
+                  <th class="py-3 px-3 font-bold">Kode &amp; Nama Toko</th>
+                  <th class="py-3 px-3 font-bold">Bagian</th>
+                  <th class="py-3 px-3 font-bold">Dibuat Oleh</th>
+                  <th class="py-3 px-3 font-bold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-all-ba-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: ADMIN (KELOLA MASTERTOKO & LOGUSER) -->
+      <section id="panel-admin" class="menu-panel hidden space-y-6">
+        <!-- Kelola Mastertoko -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Kelola Data Mastertoko</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Tambah atau perbarui data <code class="text-slate-700">kdtk</code>, <code class="text-slate-700">Namatoko</code>, <code class="text-slate-700">NIK</code>, dan <code class="text-slate-700">NamaAS</code>.
+            </p>
+          </div>
+
+          <form id="toko-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end" novalidate>
+            <div>
+              <label for="toko-kdtk" class="block text-xs font-bold text-slate-600 mb-1">kdtk</label>
+              <input id="toko-kdtk" type="text" placeholder="T004" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm uppercase" required />
+            </div>
+            <div>
+              <label for="toko-nama" class="block text-xs font-bold text-slate-600 mb-1">Namatoko</label>
+              <input id="toko-nama" type="text" placeholder="Toko Harmoni" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required />
+            </div>
+            <div>
+              <label for="toko-nik" class="block text-xs font-bold text-slate-600 mb-1">NIK</label>
+              <input id="toko-nik" type="text" placeholder="2008892476" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label for="toko-namaas" class="block text-xs font-bold text-slate-600 mb-1">NamaAS</label>
+              <input id="toko-namaas" type="text" placeholder="Nama User / AS" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-3 cursor-pointer">
+                Simpan Toko
+              </button>
+              <button id="toko-reset-btn" type="button" class="rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold py-2.5 px-3 cursor-pointer">
+                Clear
+              </button>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                  <th class="py-2.5 px-3 font-bold">kdtk</th>
+                  <th class="py-2.5 px-3 font-bold">Namatoko</th>
+                  <th class="py-2.5 px-3 font-bold">NIK</th>
+                  <th class="py-2.5 px-3 font-bold">NamaAS</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-toko-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Kelola LogUSer -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900">Kelola Akun LogUSer</h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Atur kredensial <code class="text-slate-700">USER</code>, <code class="text-slate-700">PASSWORD</code>, dan <code class="text-slate-700">ROLE</code> (<code class="text-slate-700">User</code> / <code class="text-slate-700">Admin</code>).
+            </p>
+          </div>
+
+          <form id="user-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end" novalidate>
+            <div>
+              <label for="user-username" class="block text-xs font-bold text-slate-600 mb-1">USER</label>
+              <input id="user-username" type="text" placeholder="Masukkan USER" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required />
+            </div>
+            <div>
+              <label for="user-password" class="block text-xs font-bold text-slate-600 mb-1">PASSWORD</label>
+              <input id="user-password" type="text" placeholder="Password" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" required />
+            </div>
+            <div>
+              <label for="user-role" class="block text-xs font-bold text-slate-600 mb-1">ROLE</label>
+              <select id="user-role" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                <option value="User">User</option>
+                <option value="Admin">Admin</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 cursor-pointer">
+                Simpan User
+              </button>
+              <button id="user-reset-btn" type="button" class="rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold py-2.5 px-3 cursor-pointer">
+                Clear
+              </button>
+            </div>
+          </form>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                  <th class="py-2.5 px-3 font-bold">USER</th>
+                  <th class="py-2.5 px-3 font-bold">PASSWORD</th>
+                  <th class="py-2.5 px-3 font-bold">ROLE</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-user-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal Preview & Cetak / Unduh PDF -->
+  <div id="pdf-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-100 rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-white px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h4 class="text-sm sm:text-base font-extrabold text-slate-900">Preview Dokumen Berita Acara</h4>
+          <p class="text-xs text-slate-500">Periksa isi dokumen sebelum mencetak atau mengunduh PDF.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="modal-print-btn"
+            type="button"
+            class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold px-3.5 py-2 cursor-pointer"
+          >
+            Print
+          </button>
+          <button
+            id="modal-close-btn"
+            type="button"
+            class="rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-3 py-2 cursor-pointer"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-x-auto overflow-y-auto flex-1">
+        <div id="ba-print-area"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxKZA9vPfljN-uva0GQFOWGuqmqJLeiEPvVCjbOTHKU5FwTjeA5BjHBvF-_6OnlvImQcg/exec';
+    const DB_STORAGE_KEY = 'berita_acara_closing_db_v1';
+    const SESSION_STORAGE_KEY = 'berita_acara_closing_session_v1';
+
+    /**
+     * Menormalkan nilai ROLE menjadi 'Admin' atau 'User'.
+     */
+    function normalizeRole(roleVal) {
+      const clean = String(roleVal ?? '').trim().toLowerCase();
+      return clean === 'admin' ? 'Admin' : 'User';
+    }
+
+    /**
+     * Mengecek apakah role merupakan Admin.
+     */
+    function isAdminRole(roleVal) {
+      return normalizeRole(roleVal) === 'Admin';
+    }
+
+    /**
+     * Mengembalikan salinan data awal default jika localStorage kosong atau tidak valid.
+     */
+    function cloneDefaultDb() {
+      return {
+        Mastertoko: [
+          { kdtk: 'T001', Namatoko: 'Toko Sudirman', NIK: '2008892476', NamaAS: 'Budi Santoso' },
+          { kdtk: 'T002', Namatoko: 'Toko Merdeka', NIK: '2009911223', NamaAS: 'Siti Rahma' },
+          { kdtk: 'T003', Namatoko: 'Toko Diponegoro', NIK: '2010022334', NamaAS: 'Andi Wijaya' }
+        ],
+        LogUSer: [
+          { USER: 'admin', PASSWORD: 'admin123', ROLE: 'Admin' },
+          { USER: '2008892476', PASSWORD: 'user123', ROLE: 'User' }
+        ],
+        logBeritaAcara: []
+      };
+    }
+
+    /**
+     * Mengunduh dokumen Berita Acara di #ba-print-area menjadi file PDF A4 utuh tanpa terpotong.
+     * Jika `targetItem` diberikan, dokumen akan dirender terlebih dahulu ke `#ba-print-area`.
+     */
+    async function downloadBaPdfFile(targetItem = null) {
+      if (targetItem && typeof targetItem === 'object') {
+        const area = document.getElementById('ba-print-area');
+        if (area) {
+          area.innerHTML = buildBaDocumentHtml(targetItem);
+          const cleanId = String(targetItem.id || 'BA').replace(/[^a-zA-Z0-9_-]/g, '_');
+          currentPdfFilename = `${cleanId}_${targetItem.kdtk || 'Revisi_Data'}.pdf`;
+        }
+      }
+
+      const sourceArea = document.getElementById('ba-print-area');
+      const sourceSheet = sourceArea ? sourceArea.querySelector('.ba-document-sheet') : null;
+      if (!sourceSheet) {
+        showToast('Dokumen preview tidak ditemukan.', 'error');
+        return;
+      }
+
+      let captureHost = document.getElementById('ba-pdf-capture-host');
+      if (!captureHost) {
+        captureHost = document.createElement('div');
+        captureHost.id = 'ba-pdf-capture-host';
+        document.body.appendChild(captureHost);
+      }
+
+      captureHost.innerHTML = '';
+      const clonedSheet = sourceSheet.cloneNode(true);
+      clonedSheet.style.width = '794px';
+      clonedSheet.style.minHeight = 'auto';
+      clonedSheet.style.height = 'auto';
+      clonedSheet.style.maxWidth = 'none';
+      clonedSheet.style.margin = '0';
+      clonedSheet.style.padding = '20px 34px';
+      clonedSheet.style.boxShadow = 'none';
+      clonedSheet.style.border = 'none';
+      clonedSheet.style.background = '#ffffff';
+      clonedSheet.style.boxSizing = 'border-box';
+      captureHost.appendChild(clonedSheet);
+
+      try {
+        if (document.fonts && document.fonts.ready) {
+          await document.fonts.ready;
+        }
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+        const jsPdfCtor =
+          (window.jspdf && window.jspdf.jsPDF) ||
+          window.jsPDF ||
+          (html2pdf && html2pdf.jsPDF) ||
+          null;
+
+        const fullWidth = Math.max(clonedSheet.scrollWidth, clonedSheet.offsetWidth, 794);
+        const fullHeight = Math.max(clonedSheet.scrollHeight, clonedSheet.offsetHeight, 1000);
+
+        if (typeof html2canvas === 'function' && jsPdfCtor) {
+          const canvas = await html2canvas(clonedSheet, {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: '#ffffff',
+            logging: false,
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0,
+            width: fullWidth,
+            height: fullHeight,
+            windowWidth: fullWidth,
+            windowHeight: fullHeight
+          });
+
+          const pdf = new jsPdfCtor({
+            orientation: 'portrait',
+            unit: 'mm',
+            format: 'a4'
+          });
+
+          const pageWidthMm = pdf.internal.pageSize.getWidth();
+          const pageHeightMm = pdf.internal.pageSize.getHeight();
+          const marginMm = 5;
+          const usableWidthMm = pageWidthMm - marginMm * 2;
+          const usableHeightMm = pageHeightMm - marginMm * 2;
+
+          // Skala proporsional agar seluruh lebar dan tinggi dokumen muat rapi dalam halaman A4 tanpa terpotong
+          let drawWidthMm = usableWidthMm;
+          let drawHeightMm = (canvas.height * drawWidthMm) / canvas.width;
+
+          if (drawHeightMm > usableHeightMm) {
+            drawHeightMm = usableHeightMm;
+            drawWidthMm = (canvas.width * drawHeightMm) / canvas.height;
+          }
+
+          const offsetXMm = marginMm + (usableWidthMm - drawWidthMm) / 2;
+          const offsetYMm = marginMm;
+          const imgData = canvas.toDataURL('image/jpeg', 0.96);
+
+          pdf.addImage(imgData, 'JPEG', offsetXMm, offsetYMm, drawWidthMm, drawHeightMm);
+          pdf.save(currentPdfFilename || 'Berita_Acara_Revisi_Data.pdf');
+          showToast('PDF berhasil diunduh.', 'success');
+        } else if (typeof html2pdf === 'function') {
+          await html2pdf()
+            .set({
+              margin: [5, 5, 5, 5],
+              filename: currentPdfFilename || 'Berita_Acara_Revisi_Data.pdf',
+              image: { type: 'jpeg', quality: 0.96 },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                scrollX: 0,
+                scrollY: 0,
+                width: fullWidth,
+                height: fullHeight,
+                windowWidth: fullWidth,
+                windowHeight: fullHeight
+              },
+              jsPDF: {
+                unit: 'mm',
+                format: 'a4',
+                orientation: 'portrait'
+              }
+            })
+            .from(clonedSheet)
+            .save();
+          showToast('PDF berhasil diunduh.', 'success');
+        } else {
+          window.print();
+        }
+      } catch (err) {
+        console.warn('Gagal mengunduh PDF, membuka dialog print:', err);
+        window.print();
+      } finally {
+        captureHost.innerHTML = '';
+      }
+    }
+
+    /**
+     * Memuat state database dari localStorage atau mengembalikan data awal cadangan.
+     */
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(DB_STORAGE_KEY);
+        if (!raw) return cloneDefaultDb();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return cloneDefaultDb();
+
+        const rawUsers = Array.isArray(parsed.LogUSer) ? parsed.LogUSer : [];
+        const normalizedUsers = rawUsers
+          .map((u) => ({
+            USER: String(u.USER ?? u.user ?? '').trim(),
+            PASSWORD: String(u.PASSWORD ?? u.password ?? '').trim(),
+            ROLE: normalizeRole(u.ROLE ?? u.role ?? 'User')
+          }))
+          .filter((u) => u.USER !== '');
+
+        return {
+          Mastertoko: Array.isArray(parsed.Mastertoko) ? parsed.Mastertoko : cloneDefaultDb().Mastertoko,
+          LogUSer: normalizedUsers.length > 0 ? normalizedUsers : cloneDefaultDb().LogUSer,
+          logBeritaAcara: Array.isArray(parsed.logBeritaAcara) ? parsed.logBeritaAcara : []
+        };
+      } catch (err) {
+        console.warn('Gagal memuat database dari localStorage, memakai data awal:', err);
+        return cloneDefaultDb();
+      }
+    }
+
+    /**
+     * Memuat sesi login aktif dari localStorage.
+     */
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.USER) return null;
+        return {
+          USER: String(parsed.USER).trim(),
+          ROLE: normalizeRole(parsed.ROLE)
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    let db = loadDatabase();
+    let currentUser = loadSession();
+    let activeMenu = currentUser && isAdminRole(currentUser.ROLE) ? 'dashboard' : 'input';
+    let currentPdfFilename = 'Berita_Acara_Revisi_Data.pdf';
+
+    /**
+     * Menyimpan state database ke localStorage.
+     */
+    function saveDatabase() {
+      try {
+        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
+      } catch (err) {
+        console.warn('Gagal menyimpan database ke localStorage:', err);
+      }
+    }
+
+    /**
+     * Menyimpan atau menghapus sesi login di localStorage.
+     */
+    function saveSession(sessionObj) {
+      try {
+        if (!sessionObj) {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+        } else {
+          localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sessionObj));
+        }
+      } catch (err) {
+        console.warn('Gagal menyimpan sesi login:', err);
+      }
+    }
+
+    /**
+     * Escape karakter HTML untuk mencegah XSS saat merender string ke DOM.
+     */
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Menampilkan notifikasi toast di pojok kanan atas.
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const palette = {
+        success: 'bg-emerald-900 text-emerald-100 border-emerald-700',
+        error: 'bg-rose-900 text-rose-100 border-rose-700',
+        info: 'bg-slate-900 text-slate-100 border-slate-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `rounded-xl border px-4 py-3 text-xs font-semibold shadow-lg transition-all ${palette[type] || palette.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    /**
+     * Mengambil data via JSONP untuk mengatasi pembatasan CORS/redirect pada beberapa browser.
+     */
+    function fetchViaJsonp(baseUrl, timeoutMs = 8000) {
+      return new Promise((resolve, reject) => {
+        const cbName = `__baJsonpCb_${Date.now()}_${Math.floor(Math.random() * 100000)}`;
+        const sep = baseUrl.includes('?') ? '&' : '?';
+        const script = document.createElement('script');
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try {
+            delete window[cbName];
+          } catch (_) {
+            window[cbName] = undefined;
+          }
+        };
+
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Waktu tunggu koneksi JSONP habis'));
+        }, timeoutMs);
+
+        window[cbName] = (data) => {
+          clearTimeout(timer);
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          clearTimeout(timer);
+          cleanup();
+          reject(new Error('Gagal memuat skrip JSONP dari Web App'));
+        };
+
+        script.src = `${baseUrl}${sep}callback=${encodeURIComponent(cbName)}&_t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    /**
+     * Mengirim mutasi data (upsert/delete) ke Google Apps Script Web App.
+     */
+    async function pushToSpreadsheet(mutationPayload) {
+      if (!APPS_SCRIPT_URL) return false;
+      try {
+        if (typeof fetch === 'function') {
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(mutationPayload)
+          });
+          return true;
+        }
+      } catch (postErr) {
+        console.warn('POST ke Apps Script gagal, mencoba fallback GET mutate:', postErr);
+      }
+
+      try {
+        const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+        const encodedPayload = encodeURIComponent(JSON.stringify(mutationPayload));
+        await fetchViaJsonp(`${APPS_SCRIPT_URL}${sep}action=mutate&payload=${encodedPayload}`, 7000);
+        return true;
+      } catch (jsonpErr) {
+        console.warn('Fallback GET mutate ke Apps Script gagal:', jsonpErr);
+        return false;
+      }
+    }
+
+    /**
+     * Mengambil seluruh data tabel (Mastertoko, LogUSer, logBeritaAcara) dari Google Sheets Web App.
+     */
+    async function syncFromSpreadsheet(showNotice = false) {
+      if (!APPS_SCRIPT_URL) return false;
+      try {
+        let payload = null;
+        const sep = APPS_SCRIPT_URL.includes('?') ? '&' : '?';
+        const url = `${APPS_SCRIPT_URL}${sep}action=init&_t=${Date.now()}`;
+
+        try {
+          if (typeof fetch === 'function') {
+            const res = await fetch(url, {
+              method: 'GET',
+              redirect: 'follow',
+              cache: 'no-store'
+            });
+            const rawText = await res.text();
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status}: ${rawText.slice(0, 120)}`);
+            }
+            payload = JSON.parse(rawText);
+          } else {
+            throw new Error('fetch tidak tersedia');
+          }
+        } catch (fetchErr) {
+          payload = await fetchViaJsonp(`${APPS_SCRIPT_URL}${sep}action=init`);
+        }
+
+        if (!payload || !payload.ok || !payload.data) {
+          throw new Error(payload && payload.error ? payload.error : 'Respons spreadsheet tidak valid');
+        }
+
+        const incomingUsers = Array.isArray(payload.data.LogUSer) ? payload.data.LogUSer : [];
+        const normalizedUsers = incomingUsers
+          .map((u) => ({
+            USER: String(u.USER ?? u.user ?? '').trim(),
+            PASSWORD: String(u.PASSWORD ?? u.password ?? '').trim(),
+            ROLE: normalizeRole(u.ROLE ?? u.role ?? 'User')
+          }))
+          .filter((u) => u.USER !== '');
+
+        db = {
+          Mastertoko: Array.isArray(payload.data.Mastertoko) ? payload.data.Mastertoko : [],
+          LogUSer: normalizedUsers.length > 0 ? normalizedUsers : cloneDefaultDb().LogUSer,
+          logBeritaAcara: Array.isArray(payload.data.logBeritaAcara) ? payload.data.logBeritaAcara : []
+        };
+        saveDatabase();
+
+        if (currentUser) {
+          const updatedUser = db.LogUSer.find(
+            (u) => String(u.USER || '').trim().toLowerCase() === String(currentUser.USER || '').trim().toLowerCase()
+          );
+          if (updatedUser) {
+            currentUser = {
+              USER: String(updatedUser.USER || '').trim(),
+              ROLE: normalizeRole(updatedUser.ROLE)
+            };
+            saveSession(currentUser);
+          } else {
+            currentUser = null;
+            saveSession(null);
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+            showToast('Sesi berakhir karena akun tidak lagi ditemukan di LogUSer.', 'error');
+            return true;
+          }
+
+          updateHeaderUserInfo();
+          renderTokoDropdown();
+          renderUserBaHistory();
+          applyRoleAccess();
+          if (isAdminRole(currentUser.ROLE)) {
+            renderDashboard();
+            renderAdminTables();
+          }
+        }
+
+        if (showNotice) {
+          showToast('Terhubung & tersinkronisasi dengan database spreadsheet.', 'success');
+        }
+        return true;
+      } catch (err) {
+        console.warn('Sinkronisasi spreadsheet gagal (tetap menggunakan data lokal):', err);
+        if (showNotice) {
+          const msg = err && err.message ? err.message : 'Gagal terhubung ke spreadsheet';
+          showToast(`Koneksi spreadsheet gagal: ${msg}`, 'error');
+        }
+        return false;
+      }
+    }
+
+    /**
+     * Mencari nama user/AS berdasarkan USER yang sedang login dari tabel Mastertoko.
+     */
+    function getDisplayNameFromMastertoko(username) {
+      const cleanUser = String(username || '').trim().toLowerCase();
+      if (!cleanUser) return '';
+
+      const tokoList = Array.isArray(db.Mastertoko) ? db.Mastertoko : [];
+      const matchedToko = tokoList.find((t) => {
+        const nik = String(t.NIK || t.nik || '').trim().toLowerCase();
+        const kdtk = String(t.kdtk || t.KDTK || '').trim().toLowerCase();
+        const namaAs = String(t.NamaAS || t['Nama AS'] || t.namaAS || '').trim().toLowerCase();
+        return (nik && nik === cleanUser) || (kdtk && kdtk === cleanUser) || (namaAs && namaAs === cleanUser);
+      });
+
+      if (matchedToko) {
+        const namaAs = String(matchedToko.NamaAS || matchedToko['Nama AS'] || matchedToko.namaAS || '').trim();
+        if (namaAs) return namaAs;
+        const namaToko = String(matchedToko.Namatoko || matchedToko.namatoko || '').trim();
+        if (namaToko) return namaToko;
+      }
+
+      return String(username || '').trim();
+    }
+
+    /**
+     * Memperbarui tampilan nama dan role pengguna pada header.
+     */
+    function updateHeaderUserInfo() {
+      if (!currentUser) return;
+      const displayName = getDisplayNameFromMastertoko(currentUser.USER);
+      const roleLabel = normalizeRole(currentUser.ROLE);
+
+      const nameEl = document.getElementById('header-user-display');
+      const roleSubEl = document.getElementById('header-role-display');
+      const badgeEl = document.getElementById('header-role-badge');
+
+      if (nameEl) nameEl.textContent = displayName || currentUser.USER;
+      if (roleSubEl) roleSubEl.textContent = `Hak Akses: ${roleLabel}`;
+      if (badgeEl) {
+        badgeEl.textContent = roleLabel;
+        badgeEl.className = isAdminRole(roleLabel)
+          ? 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-900/80 text-indigo-200 border border-indigo-600/60'
+          : 'hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-900/70 text-emerald-300 border border-emerald-700/60';
+      }
+    }
+
+    /**
+     * Mengatur visibilitas menu dan panel sesuai ROLE pengguna aktif.
+     */
+    function applyRoleAccess() {
+      if (!currentUser) return;
+      const admin = isAdminRole(currentUser.ROLE);
+
+      const dashNav = document.getElementById('nav-dashboard');
+      const adminNav = document.getElementById('nav-admin');
+
+      if (dashNav) dashNav.classList.toggle('hidden', !admin);
+      if (adminNav) adminNav.classList.toggle('hidden', !admin);
+
+      if (!admin && (activeMenu === 'dashboard' || activeMenu === 'admin')) {
+        activeMenu = 'input';
+      }
+
+      switchMenu(activeMenu);
+    }
+
+    /**
+     * Berpindah antar menu aktif ('input', 'dashboard', 'admin').
+     */
+    function switchMenu(menuName) {
+      const target = menuName || 'input';
+      if ((target === 'dashboard' || target === 'admin') && (!currentUser || !isAdminRole(currentUser.ROLE))) {
+        activeMenu = 'input';
+      } else {
+        activeMenu = target;
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.menu === activeMenu;
+        btn.classList.toggle('bg-indigo-600', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-slate-300', !isActive);
+        btn.classList.toggle('hover:bg-slate-800', !isActive);
+      });
+
+      document.querySelectorAll('.menu-panel').forEach((panel) => {
+        panel.classList.add('hidden');
+      });
+
+      const activePanel = document.getElementById(`panel-${activeMenu}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      if (activeMenu === 'dashboard' && currentUser && isAdminRole(currentUser.ROLE)) {
+        renderDashboard();
+      } else if (activeMenu === 'admin' && currentUser && isAdminRole(currentUser.ROLE)) {
+        renderAdminTables();
+      } else if (activeMenu === 'input') {
+        renderUserBaHistory();
+      }
+    }
+
+    /**
+     * Mengisi pilihan dropdown kode toko (`kdtk`) dari tabel `Mastertoko`.
+     */
+    function renderTokoDropdown(selectedKdtk = '') {
+      const select = document.getElementById('ba-kdtk');
+      const namaInput = document.getElementById('ba-namatoko');
+      if (!select) return;
+
+      const currentVal = String(selectedKdtk || select.value || '').trim().toUpperCase();
+      const tokoList = Array.isArray(db.Mastertoko) ? db.Mastertoko : [];
+
+      select.innerHTML = '<option value="">-- Pilih Kode Toko --</option>';
+      tokoList.forEach((t) => {
+        const kode = String(t.kdtk || t.KDTK || '').trim().toUpperCase();
+        const nama = String(t.Namatoko || t.namatoko || '').trim();
+        if (!kode) return;
+        const opt = document.createElement('option');
+        opt.value = kode;
+        opt.textContent = nama ? `${kode} - ${nama}` : kode;
+        if (kode === currentVal) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      if (namaInput) {
+        const found = tokoList.find((t) => String(t.kdtk || t.KDTK || '').trim().toUpperCase() === select.value);
+        namaInput.value = found ? String(found.Namatoko || found.namatoko || '').trim() : '';
+      }
+    }
+
+    /**
+     * Mengembalikan nilai tanggal hari ini berformat YYYY-MM-DD.
+     */
+    function getTodayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Mereset form Berita Acara ke mode tambah baru.
+     */
+    function resetBaForm() {
+      document.getElementById('ba-edit-id').value = '';
+      document.getElementById('ba-tanggal').value = getTodayDateString();
+      document.getElementById('ba-kdtk').value = '';
+      document.getElementById('ba-namatoko').value = '';
+      document.getElementById('ba-bagian').value = '';
+      document.getElementById('ba-unit').value = '';
+      document.getElementById('ba-permohonan').value = '';
+      document.getElementById('ba-alasan').value = '';
+      document.getElementById('ba-seharusnya').value = '';
+      document.getElementById('ba-komitmen').value = '';
+
+      document.getElementById('ba-form-heading').textContent = 'Form Input Berita Acara Revisi Data';
+      document.getElementById('ba-submit-btn').textContent = 'Simpan Berita Acara';
+      document.getElementById('ba-edit-indicator').classList.add('hidden');
+      document.getElementById('ba-cancel-edit-btn').classList.add('hidden');
+    }
+
+    /**
+     * Memuat data Berita Acara yang dipilih ke dalam form untuk diedit.
+     */
+    function startEditBeritaAcara(id) {
+      const targetId = String(id || '').trim();
+      const item = (db.logBeritaAcara || []).find((row) => String(row.id || '').trim() === targetId);
+      if (!item) {
+        showToast('Data Berita Acara tidak ditemukan.', 'error');
+        return;
+      }
+
+      if (
+        currentUser &&
+        !isAdminRole(currentUser.ROLE) &&
+        String(item.createdBy || '').trim().toLowerCase() !== String(currentUser.USER || '').trim().toLowerCase()
+      ) {
+        showToast('Anda tidak memiliki izin mengedit Berita Acara milik user lain.', 'error');
+        return;
+      }
+
+      switchMenu('input');
+      document.getElementById('ba-edit-id').value = String(item.id || '').trim();
+      document.getElementById('ba-tanggal').value = String(item.tanggalDibuat || '').trim() || getTodayDateString();
+      renderTokoDropdown(String(item.kdtk || '').trim().toUpperCase());
+      document.getElementById('ba-kdtk').value = String(item.kdtk || '').trim().toUpperCase();
+      document.getElementById('ba-namatoko').value = String(item.namatoko || '').trim();
+      document.getElementById('ba-bagian').value = String(item.bagian || '').trim();
+      document.getElementById('ba-unit').value = String(item.unitText || '').trim();
+      document.getElementById('ba-permohonan').value = String(item.permohonan || '').trim();
+      document.getElementById('ba-alasan').value = String(item.alasan || '').trim();
+      document.getElementById('ba-seharusnya').value = String(item.seharusnya || '').trim();
+      document.getElementById('ba-komitmen').value = String(item.komitmen || '').trim();
+
+      document.getElementById('ba-form-heading').textContent = `Edit Berita Acara (${item.id})`;
+      document.getElementById('ba-submit-btn').textContent = 'Perbarui Berita Acara';
+      document.getElementById('ba-edit-indicator').classList.remove('hidden');
+      document.getElementById('ba-cancel-edit-btn').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Memuat ${item.id} ke mode edit.`, 'info');
+    }
+
+    /**
+     * Menghapus data Berita Acara berdasarkan ID.
+     */
+    async function deleteBeritaAcara(id) {
+      const targetId = String(id || '').trim();
+      if (!targetId) return;
+
+      const item = (db.logBeritaAcara || []).find((row) => String(row.id || '').trim() === targetId);
+      if (!item) return;
+
+      if (
+        currentUser &&
+        !isAdminRole(currentUser.ROLE) &&
+        String(item.createdBy || '').trim().toLowerCase() !== String(currentUser.USER || '').trim().toLowerCase()
+      ) {
+        showToast('Anda tidak memiliki izin menghapus data ini.', 'error');
+        return;
+      }
+
+      db.logBeritaAcara = (db.logBeritaAcara || []).filter((row) => String(row.id || '').trim() !== targetId);
+      saveDatabase();
+      renderUserBaHistory();
+      if (currentUser && isAdminRole(currentUser.ROLE)) {
+        renderDashboard();
+      }
+
+      if (document.getElementById('ba-edit-id').value === targetId) {
+        resetBaForm();
+      }
+
+      await pushToSpreadsheet({ action: 'deleteBeritaAcara', id: targetId });
+      showToast(`Berita Acara ${targetId} dihapus.`, 'success');
+    }
+
+    /**
+     * Mengambil nilai form Berita Acara saat ini (untuk simpan maupun preview draft).
+     */
+    function collectBaFormData() {
+      const editId = String(document.getElementById('ba-edit-id').value || '').trim();
+      const existing = editId
+        ? (db.logBeritaAcara || []).find((r) => String(r.id || '').trim() === editId)
+        : null;
+
+      return {
+        id: editId || `BA-${Date.now()}`,
+        tanggalDibuat: String(document.getElementById('ba-tanggal').value || '').trim() || getTodayDateString(),
+        kdtk: String(document.getElementById('ba-kdtk').value || '').trim().toUpperCase(),
+        namatoko: String(document.getElementById('ba-namatoko').value || '').trim(),
+        unitText: String(document.getElementById('ba-unit').value || '').trim(),
+        bagian: String(document.getElementById('ba-bagian').value || '').trim(),
+        permohonan: String(document.getElementById('ba-permohonan').value || '').trim(),
+        alasan: String(document.getElementById('ba-alasan').value || '').trim(),
+        seharusnya: String(document.getElementById('ba-seharusnya').value || '').trim(),
+        komitmen: String(document.getElementById('ba-komitmen').value || '').trim(),
+        deptIT: existing && existing.deptIT ? String(existing.deptIT).trim() : '',
+        noBeritaAcara: existing && existing.noBeritaAcara ? String(existing.noBeritaAcara).trim() : '',
+        tanggalDiterima: existing && existing.tanggalDiterima ? String(existing.tanggalDiterima).trim() : '',
+        namaPelaksana: existing && existing.namaPelaksana ? String(existing.namaPelaksana).trim() : '',
+        createdBy: existing && existing.createdBy
+          ? String(existing.createdBy).trim()
+          : currentUser
+            ? String(currentUser.USER || '').trim()
+            : '',
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    /**
+     * Merender tabel Riwayat logBeritaAcara:
+     * - Role Admin: melihat seluruh logBeritaAcara.
+     * - Role User: hanya melihat logBeritaAcara milik user yang sedang login.
+     */
+    function renderUserBaHistory() {
+      const tbody = document.getElementById('history-tbody');
+      const heading = document.getElementById('history-heading');
+      const subtitle = document.getElementById('history-subtitle');
+      const searchInput = document.getElementById('history-search');
+      if (!tbody || !currentUser) return;
+
+      const admin = isAdminRole(currentUser.ROLE);
+      if (heading) {
+        heading.textContent = admin
+          ? 'Riwayat logBeritaAcara (Semua User - Admin)'
+          : `Riwayat logBeritaAcara (${getDisplayNameFromMastertoko(currentUser.USER)})`;
+      }
+      if (subtitle) {
+        subtitle.textContent = admin
+          ? 'Sebagai Admin, Anda dapat melihat dan mengedit seluruh log Berita Acara.'
+          : `Menampilkan Berita Acara yang dibuat atas akun login ${currentUser.USER}.`;
+      }
+
+      const keyword = String(searchInput ? searchInput.value : '').trim().toLowerCase();
+      const allBa = Array.isArray(db.logBeritaAcara) ? [...db.logBeritaAcara] : [];
+
+      const visibleBa = allBa
+        .filter((item) => {
+          if (admin) return true;
+          return String(item.createdBy || '').trim().toLowerCase() === String(currentUser.USER || '').trim().toLowerCase();
+        })
+        .filter((item) => {
+          if (!keyword) return true;
+          const haystack = [
+            item.id,
+            item.tanggalDibuat,
+            item.kdtk,
+            item.namatoko,
+            item.bagian,
+            item.unitText,
+            item.permohonan,
+            item.createdBy
+          ]
+            .join(' ')
+            .toLowerCase();
+          return haystack.includes(keyword);
+        })
+        .sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
+
+      if (visibleBa.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 text-xs sm:text-sm">
+              Belum ada data Berita Acara yang ditampilkan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = visibleBa
+        .map((item) => {
+          const safeId = escapeHtml(item.id);
+          const creatorName = getDisplayNameFromMastertoko(item.createdBy);
+          const actionButtonsHtml = admin
+            ? `
+                  <button
+                    type="button"
+                    data-action="edit-ba"
+                    data-id="${safeId}"
+                    class="rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    data-action="preview-ba"
+                    data-id="${safeId}"
+                    class="rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    PDF
+                  </button>
+                  <button
+                    type="button"
+                    data-action="delete-ba"
+                    data-id="${safeId}"
+                    class="rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    Hapus
+                  </button>
+            `
+            : `
+                  <button
+                    type="button"
+                    data-action="preview-ba"
+                    data-id="${safeId}"
+                    class="rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    PDF
+                  </button>
+            `;
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-3 align-top">
+                <div class="font-bold text-slate-900">${safeId}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(item.tanggalDibuat)}</div>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="font-bold text-indigo-700">${escapeHtml(item.kdtk)}</div>
+                <div class="text-xs text-slate-700">${escapeHtml(item.namatoko)}</div>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="font-semibold text-slate-800">${escapeHtml(item.bagian)}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(item.unitText)}</div>
+              </td>
+              <td class="py-3 px-3 align-top max-w-xs">
+                <div class="text-xs text-slate-700 line-clamp-2">${escapeHtml(item.permohonan)}</div>
+              </td>
+              <td class="py-3 px-3 align-top">
+                <div class="text-xs font-semibold text-slate-800">${escapeHtml(creatorName)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(item.createdBy)}</div>
+              </td>
+              <td class="py-3 px-3 align-top text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-action="preview-ba"
+                    data-id="${safeId}"
+                    class="rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 text-xs font-bold cursor-pointer"
+                  >
+                    PDF
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Merender statistik dan seluruh log Berita Acara untuk menu Dashboard Admin.
+     */
+    function renderDashboard() {
+      const baList = Array.isArray(db.logBeritaAcara) ? db.logBeritaAcara : [];
+      const tokoList = Array.isArray(db.Mastertoko) ? db.Mastertoko : [];
+      const userList = Array.isArray(db.LogUSer) ? db.LogUSer : [];
+
+      document.getElementById('stat-total-ba').textContent = String(baList.length);
+      document.getElementById('stat-total-toko').textContent = String(tokoList.length);
+      document.getElementById('stat-total-user').textContent = String(userList.length);
+
+      const countsByToko = {};
+      baList.forEach((b) => {
+        const key = `${b.kdtk || '-'} - ${b.namatoko || 'Toko'}`;
+        countsByToko[key] = (countsByToko[key] || 0) + 1;
+      });
+
+      let topToko = '-';
+      let topCount = 0;
+      Object.entries(countsByToko).forEach(([label, cnt]) => {
+        if (cnt > topCount) {
+          topCount = cnt;
+          topToko = label;
+        }
+      });
+
+      document.getElementById('stat-top-toko').textContent = topToko;
+      document.getElementById('stat-top-toko-count').textContent = `${topCount} laporan`;
+
+      const tbody = document.getElementById('admin-all-ba-tbody');
+      if (!tbody) return;
+
+      if (baList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 text-xs sm:text-sm">
+              Belum ada log Berita Acara tersimpan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const sorted = [...baList].sort((a, b) => String(b.id || '').localeCompare(String(a.id || '')));
+      tbody.innerHTML = sorted
+        .map((item) => {
+          const safeId = escapeHtml(item.id);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-bold text-slate-900">${safeId}</td>
+              <td class="py-2.5 px-3 text-slate-600">${escapeHtml(item.tanggalDibuat)}</td>
+              <td class="py-2.5 px-3">
+                <span class="font-bold text-indigo-700">${escapeHtml(item.kdtk)}</span> - ${escapeHtml(item.namatoko)}
+              </td>
+              <td class="py-2.5 px-3 text-slate-700">${escapeHtml(item.bagian)}</td>
+              <td class="py-2.5 px-3 text-slate-700">${escapeHtml(getDisplayNameFromMastertoko(item.createdBy))} (${escapeHtml(item.createdBy)})</td>
+              <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                <button type="button" data-action="edit-ba" data-id="${safeId}" class="rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 text-xs font-bold cursor-pointer">
+                  Edit
+                </button>
+                <button type="button" data-action="preview-ba" data-id="${safeId}" class="rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1 text-xs font-bold cursor-pointer">
+                  PDF
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    /**
+     * Merender tabel Mastertoko dan LogUSer pada menu Admin.
+     */
+    function renderAdminTables() {
+      const tokoTbody = document.getElementById('admin-toko-tbody');
+      const userTbody = document.getElementById('admin-user-tbody');
+
+      if (tokoTbody) {
+        const tokoList = Array.isArray(db.Mastertoko) ? db.Mastertoko : [];
+        tokoTbody.innerHTML = tokoList.length
+          ? tokoList
+              .map((t) => {
+                const kdtk = String(t.kdtk || t.KDTK || '').trim().toUpperCase();
+                const nama = String(t.Namatoko || t.namatoko || '').trim();
+                const nik = String(t.NIK || t.nik || '').trim();
+                const namaAs = String(t.NamaAS || t['Nama AS'] || t.namaAS || '').trim();
+                return `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-bold text-indigo-700">${escapeHtml(kdtk)}</td>
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">${escapeHtml(nama)}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${escapeHtml(nik)}</td>
+                    <td class="py-2.5 px-3 text-slate-700">${escapeHtml(namaAs)}</td>
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                      <button type="button" data-action="edit-toko" data-kdtk="${escapeHtml(kdtk)}" class="rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 text-xs font-bold cursor-pointer">
+                        Edit
+                      </button>
+                      <button type="button" data-action="delete-toko" data-kdtk="${escapeHtml(kdtk)}" class="rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 text-xs font-bold cursor-pointer">
+                        Hapus
+                      </button>
+                    </td>
+                  </tr>
+                `;
+              })
+              .join('')
+          : `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data Mastertoko.</td></tr>`;
+      }
+
+      if (userTbody) {
+        const userList = Array.isArray(db.LogUSer) ? db.LogUSer : [];
+        userTbody.innerHTML = userList.length
+          ? userList
+              .map((u) => {
+                const uname = String(u.USER || u.user || '').trim();
+                const pass = String(u.PASSWORD || u.password || '');
+                const role = normalizeRole(u.ROLE || u.role || 'User');
+                return `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(uname)}</td>
+                    <td class="py-2.5 px-3 text-slate-600 font-mono text-xs">${escapeHtml(pass)}</td>
+                    <td class="py-2.5 px-3">
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                        role === 'Admin'
+                          ? 'bg-indigo-100 text-indigo-800'
+                          : 'bg-emerald-100 text-emerald-800'
+                      }">${escapeHtml(role)}</span>
+                    </td>
+                    <td class="py-2.5 px-3 text-right whitespace-nowrap">
+                      <button type="button" data-action="edit-user" data-user="${escapeHtml(uname)}" class="rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-2.5 py-1 text-xs font-bold cursor-pointer">
+                        Edit
+                      </button>
+                      <button type="button" data-action="delete-user" data-user="${escapeHtml(uname)}" class="rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 text-xs font-bold cursor-pointer">
+                        Hapus
+                      </button>
+                    </td>
+                  </tr>
+                `;
+              })
+              .join('')
+          : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada data LogUSer.</td></tr>`;
+      }
+    }
+
+    /**
+     * Membentuk HTML dokumen resmi Berita Acara Revisi Data sesuai format baku.
+     */
+    function buildBaDocumentHtml(item) {
+      const dotLine = '......................................................';
+      const unitDisplay = item.unitText
+        ? `${item.unitText}${item.kdtk || item.namatoko ? ` (${[item.kdtk, item.namatoko].filter(Boolean).join(' - ')})` : ''}`
+        : [item.kdtk, item.namatoko].filter(Boolean).join(' - ');
+
+      const deptItVal = item.deptIT ? escapeHtml(item.deptIT) : dotLine;
+      const noBaVal = item.noBeritaAcara ? escapeHtml(item.noBeritaAcara) : dotLine;
+      const tglTerimaVal = item.tanggalDiterima ? escapeHtml(item.tanggalDiterima) : dotLine;
+      const pelaksanaVal = item.namaPelaksana ? escapeHtml(item.namaPelaksana) : dotLine;
+
+      return `
+        <div class="ba-document-sheet">
+          <div class="ba-doc-header">
+            <h1 class="ba-doc-title">BERITA ACARA REVISI DATA</h1>
+          </div>
+
+          <div class="ba-group-heading">Pihak yang mengajukan</div>
+          <table class="ba-field-table">
+            <tr>
+              <td class="ba-field-label">Tanggal dibuat</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${escapeHtml(item.tanggalDibuat || '')}</td>
+            </tr>
+            <tr>
+              <td class="ba-field-label">Unit</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${escapeHtml(unitDisplay)}</td>
+            </tr>
+            <tr>
+              <td class="ba-field-label">Bagian</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${escapeHtml(item.bagian || '')}</td>
+            </tr>
+            <tr>
+              <td class="ba-field-label">Permohonan</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${escapeHtml(item.permohonan || '')}</td>
+            </tr>
+            <tr class="ba-spacer-row"><td colspan="3"></td></tr>
+            <tr>
+              <td class="ba-field-label">Alasan</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${escapeHtml(item.alasan || '')}</td>
+            </tr>
+            <tr class="ba-spacer-row"><td colspan="3"></td></tr>
+            <tr class="ba-spacer-row"><td colspan="3"></td></tr>
+            <tr>
+              <td class="ba-field-label">Seharusnya</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${escapeHtml(item.seharusnya || '')}</td>
+            </tr>
+            <tr class="ba-spacer-row"><td colspan="3"></td></tr>
+            <tr>
+              <td class="ba-field-label">Komitmen Anda</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${escapeHtml(item.komitmen || '')}</td>
+            </tr>
+          </table>
+
+          <div class="ba-group-heading">Pihak IT</div>
+          <table class="ba-field-table">
+            <tr>
+              <td class="ba-field-label">Dept. IT</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${deptItVal}</td>
+            </tr>
+            <tr>
+              <td class="ba-field-label">No. Berita Acara</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${noBaVal}</td>
+            </tr>
+            <tr>
+              <td class="ba-field-label">Tanggal diterima</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${tglTerimaVal}</td>
+            </tr>
+            <tr>
+              <td class="ba-field-label">Nama Pelaksana</td>
+              <td class="ba-field-sep">:</td>
+              <td class="ba-field-value">${pelaksanaVal}</td>
+            </tr>
+          </table>
+
+          <table class="ba-sig-table">
+            <thead>
+              <tr>
+                <th colspan="3" class="ba-sig-group-title">Pihak yang mengajukan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div class="ba-sig-date">Tanggal:......</div>
+                  <div class="ba-sig-line">(...........................)</div>
+                  <div class="ba-sig-role">Vice Dir/Exc Dir/Sr. Mgr</div>
+                </td>
+                <td>
+                  <div class="ba-sig-date">Tanggal:......</div>
+                  <div class="ba-sig-line">(...........................)</div>
+                  <div class="ba-sig-role">Manager</div>
+                </td>
+                <td>
+                  <div class="ba-sig-date">Tanggal:......</div>
+                  <div class="ba-sig-line">(...........................)</div>
+                  <div class="ba-sig-role">User</div>
+                </td>
+              </tr>
+              <tr>
+                <th colspan="2" class="ba-sig-group-title">Pihak IT</th>
+                <th class="ba-sig-group-title">Pihak OPR HO</th>
+              </tr>
+              <tr>
+                <td>
+                  <div class="ba-sig-date">Tanggal:......</div>
+                  <div class="ba-sig-line">(...........................)</div>
+                  <div class="ba-sig-role">Vice Dir/Exc Dir/Sr. Mgr</div>
+                </td>
+                <td>
+                  <div class="ba-sig-date">Tanggal:......</div>
+                  <div class="ba-sig-line">(...........................)</div>
+                  <div class="ba-sig-role">Manager</div>
+                </td>
+                <td>
+                  <div class="ba-sig-date">Tanggal:......</div>
+                  <div class="ba-sig-line">(...........................)</div>
+                  <div class="ba-sig-role">Vice Director OPR - Commercial</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="ba-notes-box">
+            <div class="ba-notes-title">Catatan:</div>
+            <ol class="ba-notes-list">
+              <li>Tuliskan nama jelas dan tanda tangan (bukan paraf)</li>
+              <li>Persetujuan pengajuan minimal Sr. Mgr</li>
+              <li>No. Berita Acara digenerate oleh penerima Berita Acara</li>
+              <li>Format nomor berita acara:[DEPT]/MMM-YY/[BBBB] Contoh : A204/SEP-04/0002</li>
+              <li>Bila dari cabang harus diteruskan ke departemen terkait yang ada di HO untuk tanda tangan</li>
+            </ol>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Membuka modal preview dokumen PDF untuk objek Berita Acara tertentu.
+     */
+    function openPdfModal(item) {
+      if (!item) return;
+      const area = document.getElementById('ba-print-area');
+      const modal = document.getElementById('pdf-modal');
+      if (!area || !modal) return;
+
+      area.innerHTML = buildBaDocumentHtml(item);
+      const cleanId = String(item.id || 'BA').replace(/[^a-zA-Z0-9_-]/g, '_');
+      currentPdfFilename = `${cleanId}_${item.kdtk || 'Revisi_Data'}.pdf`;
+      modal.classList.remove('hidden');
+    }
+
+    /**
+     * Menutup modal preview PDF.
+     */
+    function closePdfModal() {
+      const modal = document.getElementById('pdf-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    /**
+     * Menampilkan shell aplikasi setelah login berhasil.
+     */
+    function initAppShell() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      updateHeaderUserInfo();
+      renderTokoDropdown();
+      if (!document.getElementById('ba-tanggal').value) {
+        document.getElementById('ba-tanggal').value = getTodayDateString();
+      }
+      renderUserBaHistory();
+      applyRoleAccess();
+      if (isAdminRole(currentUser.ROLE)) {
+        renderDashboard();
+        renderAdminTables();
+      }
+    }
+
+    /**
+     * Mendaftarkan seluruh event listener aplikasi.
+     */
+    function initEvents() {
+      // Login submit
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById('login-error');
+        const submitBtn = document.getElementById('login-submit-btn');
+
+        try {
+          errBox.classList.add('hidden');
+          errBox.textContent = '';
+
+          const userVal = String(document.getElementById('login-user').value || '').trim();
+          const passVal = String(document.getElementById('login-password').value || '').trim();
+
+          if (!userVal || !passVal) {
+            errBox.textContent = 'Silakan isi USER dan PASSWORD terlebih dahulu.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Memeriksa...';
+          }
+
+          const findMatchingUser = () => {
+            const list = Array.isArray(db.LogUSer) ? db.LogUSer : [];
+            return list.find((u) => {
+              const uName = String(u.USER ?? u.user ?? '').trim();
+              const uPass = String(u.PASSWORD ?? u.password ?? '').trim();
+              return uName.toLowerCase() === userVal.toLowerCase() && uPass === passVal;
+            });
+          };
+
+          let matched = findMatchingUser();
+
+          if (!matched && APPS_SCRIPT_URL) {
+            try {
+              await Promise.race([
+                syncFromSpreadsheet(false),
+                new Promise((resolve) => setTimeout(() => resolve(false), 3500))
+              ]);
+            } catch (syncErr) {
+              console.warn('Gagal sinkronisasi saat login, lanjut cek data lokal:', syncErr);
+            }
+            matched = findMatchingUser();
+          }
+
+          // Cadangan terakhir jika data LogUSer belum terisi di spreadsheet maupun cache
+          if (!matched) {
+            const fallbackUser = cloneDefaultDb().LogUSer.find((u) => {
+              const defUser = String(u.USER || '').trim();
+              const defPass = String(u.PASSWORD || '').trim();
+              return defUser.toLowerCase() === userVal.toLowerCase() && defPass === passVal;
+            });
+            if (fallbackUser) {
+              matched = fallbackUser;
+              if (!db.LogUSer.some((u) => String(u.USER || '').trim().toLowerCase() === fallbackUser.USER.toLowerCase())) {
+                db.LogUSer.push(fallbackUser);
+                saveDatabase();
+              }
+            }
+          }
+
+          if (!matched) {
+            errBox.textContent = 'USER atau PASSWORD tidak sesuai dengan tabel LogUSer.';
+            errBox.classList.remove('hidden');
+            return;
+          }
+
+          errBox.classList.add('hidden');
+          const normalizedRole = normalizeRole(matched.ROLE ?? matched.role);
+          currentUser = {
+            USER: String(matched.USER ?? matched.user ?? userVal).trim(),
+            ROLE: normalizedRole
+          };
+          saveSession(currentUser);
+          activeMenu = isAdminRole(normalizedRole) ? 'dashboard' : 'input';
+          initAppShell();
+          showToast(`Selamat datang, ${getDisplayNameFromMastertoko(currentUser.USER)} (${normalizedRole}).`, 'success');
+        } catch (loginErr) {
+          console.error('Error saat proses login:', loginErr);
+          errBox.textContent = 'Terjadi kendala saat memproses login. Silakan coba lagi.';
+          errBox.classList.remove('hidden');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Login';
+          }
+        }
+      });
+
+      // Logout
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        currentUser = null;
+        saveSession(null);
+        resetBaForm();
+        document.getElementById('login-password').value = '';
+        document.getElementById('app-view').classList.add('hidden');
+        document.getElementById('login-view').classList.remove('hidden');
+        showToast('Anda telah keluar dari sesi.', 'info');
+      });
+
+      // Navigasi tab menu
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchMenu(btn.dataset.menu);
+        });
+      });
+
+      // Perubahan dropdown kdtk -> otomatis mengisi nama toko
+      document.getElementById('ba-kdtk').addEventListener('change', (e) => {
+        const kode = String(e.target.value || '').trim().toUpperCase();
+        const found = (db.Mastertoko || []).find(
+          (t) => String(t.kdtk || t.KDTK || '').trim().toUpperCase() === kode
+        );
+        document.getElementById('ba-namatoko').value = found
+          ? String(found.Namatoko || found.namatoko || '').trim()
+          : '';
+      });
+
+      // Reset & batal edit form BA
+      document.getElementById('ba-reset-form-btn').addEventListener('click', resetBaForm);
+      document.getElementById('ba-cancel-edit-btn').addEventListener('click', () => {
+        resetBaForm();
+        showToast('Mode edit dibatalkan.', 'info');
+      });
+
+      // Preview draft form BA
+      document.getElementById('ba-preview-draft-btn').addEventListener('click', () => {
+        const draft = collectBaFormData();
+        openPdfModal(draft);
+      });
+
+      // Submit form BA (tambah baru atau update edit)
+      document.getElementById('ba-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = collectBaFormData();
+
+        if (!data.kdtk || !data.bagian || !data.unitText || !data.permohonan || !data.alasan || !data.seharusnya || !data.komitmen) {
+          showToast('Mohon lengkapi seluruh field Berita Acara terlebih dahulu.', 'error');
+          return;
+        }
+
+        const list = Array.isArray(db.logBeritaAcara) ? [...db.logBeritaAcara] : [];
+        const existingIndex = list.findIndex((row) => String(row.id || '').trim() === data.id);
+        const isUpdate = existingIndex >= 0;
+
+        if (isUpdate) {
+          list[existingIndex] = data;
+        } else {
+          list.push(data);
+        }
+
+        db.logBeritaAcara = list;
+        saveDatabase();
+        renderUserBaHistory();
+        if (currentUser && isAdminRole(currentUser.ROLE)) {
+          renderDashboard();
+        }
+
+        resetBaForm();
+        await pushToSpreadsheet({ action: 'upsertBeritaAcara', data });
+        showToast(
+          isUpdate ? `Berita Acara ${data.id} berhasil diperbarui.` : `Berita Acara ${data.id} berhasil disimpan.`,
+          'success'
+        );
+      });
+
+      // Pencarian riwayat BA
+      document.getElementById('history-search').addEventListener('input', renderUserBaHistory);
+
+      // Tombol sync spreadsheet manual
+      document.getElementById('refresh-sync-btn').addEventListener('click', async () => {
+        await syncFromSpreadsheet(true);
+      });
+
+      // Delegasi aksi pada tabel riwayat dan dashboard admin
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        if (action === 'edit-ba') {
+          startEditBeritaAcara(btn.dataset.id);
+        } else if (action === 'preview-ba') {
+          const item = (db.logBeritaAcara || []).find((r) => String(r.id || '').trim() === String(btn.dataset.id || '').trim());
+          if (item) {
+            await downloadBaPdfFile(item);
+          }
+        } else if (action === 'delete-ba') {
+          await deleteBeritaAcara(btn.dataset.id);
+        } else if (action === 'edit-toko') {
+          const kode = String(btn.dataset.kdtk || '').trim().toUpperCase();
+          const toko = (db.Mastertoko || []).find((t) => String(t.kdtk || t.KDTK || '').trim().toUpperCase() === kode);
+          if (toko) {
+            document.getElementById('toko-kdtk').value = kode;
+            document.getElementById('toko-nama').value = String(toko.Namatoko || toko.namatoko || '').trim();
+            document.getElementById('toko-nik').value = String(toko.NIK || toko.nik || '').trim();
+            document.getElementById('toko-namaas').value = String(toko.NamaAS || toko['Nama AS'] || toko.namaAS || '').trim();
+          }
+        } else if (action === 'delete-toko') {
+          const kode = String(btn.dataset.kdtk || '').trim().toUpperCase();
+          db.Mastertoko = (db.Mastertoko || []).filter((t) => String(t.kdtk || t.KDTK || '').trim().toUpperCase() !== kode);
+          saveDatabase();
+          renderTokoDropdown();
+          renderAdminTables();
+          renderDashboard();
+          updateHeaderUserInfo();
+          await pushToSpreadsheet({ action: 'deleteToko', kdtk: kode });
+          showToast(`Toko ${kode} dihapus.`, 'success');
+        } else if (action === 'edit-user') {
+          const uname = String(btn.dataset.user || '').trim();
+          const u = (db.LogUSer || []).find((row) => String(row.USER || row.user || '').trim() === uname);
+          if (u) {
+            document.getElementById('user-username').value = uname;
+            document.getElementById('user-password').value = String(u.PASSWORD || u.password || '');
+            document.getElementById('user-role').value = normalizeRole(u.ROLE || u.role || 'User');
+          }
+        } else if (action === 'delete-user') {
+          const uname = String(btn.dataset.user || '').trim();
+          if (currentUser && uname.toLowerCase() === String(currentUser.USER || '').trim().toLowerCase()) {
+            showToast('Tidak dapat menghapus akun yang sedang login.', 'error');
+            return;
+          }
+          db.LogUSer = (db.LogUSer || []).filter((row) => String(row.USER || row.user || '').trim() !== uname);
+          saveDatabase();
+          renderAdminTables();
+          renderDashboard();
+          await pushToSpreadsheet({ action: 'deleteUser', USER: uname });
+          showToast(`User ${uname} dihapus.`, 'success');
+        }
+      });
+
+      // Form Mastertoko
+      document.getElementById('toko-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const kdtk = String(document.getElementById('toko-kdtk').value || '').trim().toUpperCase();
+        const Namatoko = String(document.getElementById('toko-nama').value || '').trim();
+        const NIK = String(document.getElementById('toko-nik').value || '').trim();
+        const NamaAS = String(document.getElementById('toko-namaas').value || '').trim();
+
+        if (!kdtk || !Namatoko) {
+          showToast('kdtk dan Namatoko wajib diisi.', 'error');
+          return;
+        }
+
+        const item = { kdtk, Namatoko, NIK, NamaAS };
+        const list = Array.isArray(db.Mastertoko) ? [...db.Mastertoko] : [];
+        const idx = list.findIndex((t) => String(t.kdtk || t.KDTK || '').trim().toUpperCase() === kdtk);
+        if (idx >= 0) list[idx] = item;
+        else list.push(item);
+
+        db.Mastertoko = list;
+        saveDatabase();
+        renderTokoDropdown();
+        renderAdminTables();
+        renderDashboard();
+        updateHeaderUserInfo();
+        document.getElementById('toko-form').reset();
+
+        await pushToSpreadsheet({ action: 'upsertToko', data: item });
+        showToast(`Data toko ${kdtk} tersimpan.`, 'success');
+      });
+
+      document.getElementById('toko-reset-btn').addEventListener('click', () => {
+        document.getElementById('toko-form').reset();
+      });
+
+      // Form LogUSer
+      document.getElementById('user-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const USER = String(document.getElementById('user-username').value || '').trim();
+        const PASSWORD = String(document.getElementById('user-password').value || '').trim();
+        const ROLE = normalizeRole(document.getElementById('user-role').value);
+
+        if (!USER || !PASSWORD) {
+          showToast('USER dan PASSWORD wajib diisi.', 'error');
+          return;
+        }
+
+        const item = { USER, PASSWORD, ROLE };
+        const list = Array.isArray(db.LogUSer) ? [...db.LogUSer] : [];
+        const idx = list.findIndex((u) => String(u.USER || u.user || '').trim().toLowerCase() === USER.toLowerCase());
+        if (idx >= 0) list[idx] = item;
+        else list.push(item);
+
+        db.LogUSer = list;
+        saveDatabase();
+        renderAdminTables();
+        renderDashboard();
+        document.getElementById('user-form').reset();
+
+        await pushToSpreadsheet({ action: 'upsertUser', data: item });
+        showToast(`Akun ${USER} tersimpan.`, 'success');
+      });
+
+      document.getElementById('user-reset-btn').addEventListener('click', () => {
+        document.getElementById('user-form').reset();
+      });
+
+      // Modal PDF controls
+      document.getElementById('modal-close-btn').addEventListener('click', closePdfModal);
+      document.getElementById('modal-print-btn').addEventListener('click', () => window.print());
+      const modalDownloadBtn = document.getElementById('modal-download-pdf-btn');
+      if (modalDownloadBtn) {
+        modalDownloadBtn.addEventListener('click', () => downloadBaPdfFile());
+      }
+      document.getElementById('pdf-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'pdf-modal') closePdfModal();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      if (currentUser) {
+        const stillValid = db.LogUSer.some(
+          (u) =>
+            String(u.USER || '').trim() === String(currentUser.USER || '').trim() &&
+            normalizeRole(u.ROLE) === normalizeRole(currentUser.ROLE)
+        );
+        if (stillValid) {
+          currentUser.ROLE = normalizeRole(currentUser.ROLE);
+          initAppShell();
+        } else {
+          currentUser = null;
+          saveSession(null);
+        }
+      }
+      if (APPS_SCRIPT_URL) {
+        setTimeout(() => {
+          syncFromSpreadsheet(false).catch(() => {});
+        }, 200);
+      }
+    });
+  </script>
+</body>
+</html>
