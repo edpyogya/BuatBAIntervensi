@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Berita Acara Intervensi Data</title>
+  <title>Portal Berita Acara Interbensi Data</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- html2canvas & jsPDF untuk ekspor PDF A4 presisi tanpa terpotong -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <!-- Chart.js untuk grafik dashboard yang menarik -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -250,7 +252,7 @@
             BA
           </div>
           <div class="min-w-0">
-            <span class="font-bold text-sm sm:text-base tracking-tight block leading-tight truncate">Berita Acara Intervensi Data</span>
+            <span class="font-bold text-sm sm:text-base tracking-tight block leading-tight truncate">Berita Acara Intervensi Data </span>
             <span id="header-role-badge" class="inline-block text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 mt-0.5">
               ROLE
             </span>
@@ -359,40 +361,94 @@
               <div id="stat-total-ba" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">0</div>
               <div class="text-xs text-slate-500 mt-1">Tersimpan di logBeritaAcara</div>
             </div>
-
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Toko Terdaftar</div>
-              <div id="stat-total-toko" class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-1.5">0</div>
-              <div class="text-xs text-slate-500 mt-1">Sumber data Mastertoko</div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Toko</div>
+              <div id="stat-total-toko" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">0</div>
+              <div class="text-xs text-slate-500 mt-1">Terdaftar di Mastertoko</div>
             </div>
-
             <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
-              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Akun Pengguna</div>
-              <div id="stat-total-user" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1.5">0</div>
-              <div class="text-xs text-slate-500 mt-1">Sumber data LogUSer</div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total User</div>
+              <div id="stat-total-user" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1.5">0</div>
+              <div class="text-xs text-slate-500 mt-1">Akun aktif di LogUSer</div>
             </div>
           </div>
 
+          <!-- Top 5 Toko & Top 5 USER (NIK - Nama) Pembuat BA (Grafik 2-D Pie & Tabel) -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+              <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-gradient-to-r from-indigo-50/70 via-white to-white">
+                <div>
+                  <h3 class="font-semibold text-sm sm:text-base text-slate-900">Top 5 Toko Terbanyak Pembuat BA</h3>
+                  <p class="text-[11px] sm:text-xs text-slate-500">Grafik 2-D Pie & peringkat 5 toko dengan jumlah BA terbanyak</p>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 shrink-0">2-D Pie Top 5</span>
+              </div>
+
+              <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/40">
+                <div class="relative h-64 sm:h-72 w-full">
+                  <canvas id="chart-top-toko"></canvas>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[400px]">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-2.5 px-4 w-12">#</th>
+                      <th class="py-2.5 px-4">Toko</th>
+                      <th class="py-2.5 px-4 text-right">Jumlah BA</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-top-toko-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+              <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 bg-gradient-to-r from-emerald-50/70 via-white to-white">
+                <div>
+                  <h3 class="font-semibold text-sm sm:text-base text-slate-900">Top 5 USER (NIK - Nama) Pembuat BA</h3>
+                  <p class="text-[11px] sm:text-xs text-slate-500">Grafik 2-D Pie & peringkat 5 USER berdasarkan NIK - Nama AS terbanyak</p>
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">2-D Pie Top 5</span>
+              </div>
+
+              <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/40">
+                <div class="relative h-64 sm:h-72 w-full">
+                  <canvas id="chart-top-user"></canvas>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[400px]">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <th class="py-2.5 px-4 w-12">#</th>
+                      <th class="py-2.5 px-4">USER (NIK - Nama)</th>
+                      <th class="py-2.5 px-4 text-right">Jumlah BA</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashboard-top-user-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Berita Acara Terbaru -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between">
+            <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200">
               <h3 class="font-semibold text-sm sm:text-base text-slate-900">Berita Acara Terbaru</h3>
-              <button
-                type="button"
-                onclick="switchMenu('riwayat')"
-                class="text-xs sm:text-sm font-medium text-indigo-600 hover:text-indigo-700 cursor-pointer"
-              >
-                Lihat Semua →
-              </button>
+              <p class="text-[11px] sm:text-xs text-slate-500">5 pengajuan Berita Acara terakhir</p>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse min-w-[640px]">
+              <table class="w-full text-left border-collapse min-w-[560px]">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                    <th class="py-3 px-4">Tanggal</th>
-                    <th class="py-3 px-4">Kode / Nama Toko</th>
-                    <th class="py-3 px-4">Bagian</th>
-                    <th class="py-3 px-4">Permohonan</th>
-                    <th class="py-3 px-4">Dibuat Oleh</th>
+                    <th class="py-2.5 px-4">Tanggal</th>
+                    <th class="py-2.5 px-4">Toko</th>
+                    <th class="py-2.5 px-4">Bagian</th>
+                    <th class="py-2.5 px-4">Permohonan</th>
+                    <th class="py-2.5 px-4">Dibuat Oleh</th>
                   </tr>
                 </thead>
                 <tbody id="dashboard-recent-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -401,171 +457,148 @@
           </div>
         </section>
 
-        <!-- SECTION 2: INPUT BERITA ACARA INTERVENSI DATA -->
-        <section id="section-input" class="app-section space-y-6">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6 lg:p-8">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-6 border-b border-slate-200">
+        <!-- SECTION 2: INPUT BERITA ACARA -->
+        <section id="section-input" class="app-section hidden space-y-5 sm:space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 mb-5 border-b border-slate-200">
               <div>
                 <span id="form-mode-badge" class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 mb-1">
                   Form Input Baru
                 </span>
-                <h2 class="text-lg sm:text-2xl font-bold text-slate-900">BERITA ACARA INTERVENSI DATA</h2>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Lengkapi data pada bagian <span class="font-medium text-slate-700">Pihak yang mengajukan</span>.</p>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">BERITA ACARA INTERVENSI DATA</h2>
+                <p class="text-xs sm:text-sm text-slate-500">Lengkapi bagian <strong>Pihak yang mengajukan</strong>.</p>
               </div>
               <button
                 id="reset-form-btn"
                 type="button"
-                class="self-start sm:self-auto rounded-xl border border-slate-300 hover:bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 transition cursor-pointer"
+                class="self-start sm:self-auto rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium px-3.5 py-2 transition cursor-pointer"
               >
                 Reset Form
               </button>
             </div>
 
-            <form id="ba-form" class="space-y-6">
-              <input type="hidden" id="ba-edit-id" value="" />
+            <form id="ba-form" class="space-y-4">
+              <input id="ba-edit-id" type="hidden" value="" />
 
-              <!-- Blok Pihak yang mengajukan -->
-              <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-4">
-                <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                  <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                  Pihak yang mengajukan
-                </h3>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  <div>
-                    <label for="ba-tanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal dibuat</label>
-                    <input
-                      id="ba-tanggal"
-                      type="date"
-                      required
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label for="ba-kdtk" class="block text-xs font-semibold text-slate-700 mb-1">
-                      Kode Toko (kdtk) <span class="text-rose-600">*</span>
-                    </label>
-                    <input
-                      id="ba-kdtk"
-                      type="text"
-                      list="kdtk-datalist"
-                      required
-                      autocomplete="off"
-                      placeholder="Ketik atau pilih kode toko (contoh: T001)"
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                    <datalist id="kdtk-datalist"></datalist>
-                    <p id="ba-toko-helper" class="text-[11px] text-slate-500 mt-1">Ketik kode toko untuk melihat saran dari Mastertoko.</p>
-                  </div>
-
-                  <div>
-                    <label for="ba-namatoko" class="block text-xs font-semibold text-slate-700 mb-1">Nama Toko</label>
-                    <input
-                      id="ba-namatoko"
-                      type="text"
-                      required
-                      placeholder="Otomatis terisi dari Mastertoko atau ketik manual"
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label for="ba-unit" class="block text-xs font-semibold text-slate-700 mb-1">
-                      Unit / Keterangan Baris ke-3
-                    </label>
-                    <input
-                      id="ba-unit"
-                      type="text"
-                      placeholder="Opsional (contoh: Unit Closing / Shift 1)"
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label for="ba-bagian" class="block text-xs font-semibold text-slate-700 mb-1">
-                      Bagian <span class="text-rose-600">*</span>
-                    </label>
-                    <input
-                      id="ba-bagian"
-                      type="text"
-                      required
-                      placeholder="Contoh: Operasional Toko / Kasir / Accounting"
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                  </div>
-                </div>
-
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
-                  <label for="ba-permohonan" class="block text-xs font-semibold text-slate-700 mb-1">
-                    Permohonan <span class="text-rose-600">*</span>
-                  </label>
-                  <textarea
-                    id="ba-permohonan"
-                    rows="2"
+                  <label for="ba-tanggal" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Tanggal dibuat <span class="text-rose-600">*</span></label>
+                  <input
+                    id="ba-tanggal"
+                    type="date"
                     required
-                    placeholder="Tuliskan permohonan revisi data closing..."
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  ></textarea>
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
                 </div>
 
                 <div>
-                  <label for="ba-alasan" class="block text-xs font-semibold text-slate-700 mb-1">
-                    Alasan <span class="text-rose-600">*</span>
-                  </label>
+                  <label for="ba-kdtk" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Kode Toko (kdtk) <span class="text-rose-600">*</span></label>
+                  <input
+                    id="ba-kdtk"
+                    type="text"
+                    list="kdtk-datalist"
+                    required
+                    autocomplete="off"
+                    placeholder="Ketik kode toko (contoh: T001)"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 uppercase placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                  <datalist id="kdtk-datalist"></datalist>
+                  <p id="ba-toko-helper" class="text-[11px] text-slate-500 mt-1">Ketik kode toko untuk melihat saran dari Mastertoko.</p>
+                </div>
+
+                <div class="sm:col-span-2 lg:col-span-1">
+                  <label for="ba-namatoko" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Nama Toko <span class="text-rose-600">*</span></label>
+                  <input
+                    id="ba-namatoko"
+                    type="text"
+                    required
+                    placeholder="Otomatis terisi dari Mastertoko atau ketik manual"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="ba-unit" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Keterangan / Unit / Cabang (Opsional)</label>
+                  <input
+                    id="ba-unit"
+                    type="text"
+                    placeholder="Contoh: Cabang Yogyakarta / Toko Shift Pagi"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label for="ba-bagian" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Bagian <span class="text-rose-600">*</span></label>
+                  <input
+                    id="ba-bagian"
+                    type="text"
+                    required
+                    placeholder="Contoh: Operasional Toko / Accounting / Merchandising"
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="ba-permohonan" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Permohonan <span class="text-rose-600">*</span></label>
+                <textarea
+                  id="ba-permohonan"
+                  rows="2"
+                  required
+                  placeholder="Tuliskan permohonan revisi data..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                ></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="ba-alasan" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Alasan <span class="text-rose-600">*</span></label>
                   <textarea
                     id="ba-alasan"
                     rows="2"
                     required
-                    placeholder="Jelaskan alasan terjadinya revisi data..."
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Jelaskan alasan revisi data..."
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   ></textarea>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label for="ba-seharusnya" class="block text-xs font-semibold text-slate-700 mb-1">
-                      Seharusnya <span class="text-rose-600">*</span>
-                    </label>
-                    <textarea
-                      id="ba-seharusnya"
-                      rows="2"
-                      required
-                      placeholder="Tuliskan data atau nominal yang seharusnya..."
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    ></textarea>
-                  </div>
-
-                  <div>
-                    <label for="ba-komitmen" class="block text-xs font-semibold text-slate-700 mb-1">
-                      Komitmen Anda <span class="text-rose-600">*</span>
-                    </label>
-                    <textarea
-                      id="ba-komitmen"
-                      rows="2"
-                      required
-                      placeholder="Tuliskan komitmen pencegahan agar tidak terulang..."
-                      class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    ></textarea>
-                  </div>
+                <div>
+                  <label for="ba-seharusnya" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Seharusnya <span class="text-rose-600">*</span></label>
+                  <textarea
+                    id="ba-seharusnya"
+                    rows="2"
+                    required
+                    placeholder="Tuliskan data yang seharusnya..."
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  ></textarea>
                 </div>
               </div>
 
-              <!-- Tombol Aksi Form -->
-              <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-end gap-2.5 sm:gap-3 pt-2">
+              <div>
+                <label for="ba-komitmen" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Komitmen Anda <span class="text-rose-600">*</span></label>
+                <textarea
+                  id="ba-komitmen"
+                  rows="2"
+                  required
+                  placeholder="Tuliskan komitmen agar kesalahan tidak terulang..."
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                ></textarea>
+              </div>
+
+              <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5 sm:gap-3">
                 <button
                   id="preview-ba-btn"
                   type="button"
-                  class="w-full sm:w-auto rounded-xl border border-indigo-600 text-indigo-700 hover:bg-indigo-50 font-semibold px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer"
+                  class="rounded-xl border border-indigo-600 text-indigo-700 hover:bg-indigo-50 font-semibold px-4 py-2.5 text-xs sm:text-sm transition cursor-pointer"
                 >
-                  Preview Dokumen BA
+                  Preview Dokumen
                 </button>
                 <button
                   id="submit-ba-btn"
                   type="submit"
-                  class="w-full sm:w-auto rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold px-5 py-2.5 text-xs sm:text-sm shadow-md shadow-indigo-600/20 transition cursor-pointer"
+                  class="rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white font-semibold px-5 py-2.5 text-xs sm:text-sm shadow-sm transition cursor-pointer"
                 >
                   Simpan Berita Acara
                 </button>
@@ -573,20 +606,17 @@
             </form>
           </div>
 
-          <!-- Daftar BA yang Sudah Diinput oleh User Aktif -->
+          <!-- Daftar BA yang Sudah Diinput oleh USER Aktif -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="px-4 sm:px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm sm:text-base font-bold text-slate-900">Berita Acara yang Sudah Anda Input</h3>
-                <p id="my-ba-subtitle" class="text-xs text-slate-500 mt-0.5">Menampilkan Berita Acara yang dibuat oleh akun Anda.</p>
+                <h3 class="font-semibold text-sm sm:text-base text-slate-900">Berita Acara yang Sudah Diinput</h3>
+                <p id="my-ba-subtitle" class="text-[11px] sm:text-xs text-slate-500">Daftar Berita Acara yang dibuat oleh akun Anda.</p>
               </div>
-              <span id="my-ba-count" class="inline-flex items-center self-start sm:self-auto px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
-                0 Dokumen
-              </span>
+              <span id="my-ba-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">0 Dokumen</span>
             </div>
-
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse min-w-[680px]">
+              <table class="w-full text-left border-collapse min-w-[640px]">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <th class="py-3 px-4">Tanggal</th>
@@ -604,25 +634,25 @@
         </section>
 
         <!-- SECTION 3: RIWAYAT logBeritaAcara -->
-        <section id="section-riwayat" class="app-section hidden space-y-4">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
-              <div>
-                <h2 class="text-lg sm:text-2xl font-bold text-slate-900">Riwayat logBeritaAcara</h2>
-                <p id="riwayat-subtitle" class="text-xs sm:text-sm text-slate-500">Daftar seluruh Berita Acara Revisi Data.</p>
-              </div>
-              <div class="w-full sm:w-72">
-                <input
-                  id="search-riwayat-input"
-                  type="text"
-                  placeholder="Cari kode toko, nama toko, bagian..."
-                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                />
-              </div>
+        <section id="section-riwayat" class="app-section hidden space-y-4 sm:space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-lg sm:text-2xl font-bold text-slate-900">Riwayat logBeritaAcara</h2>
+              <p id="riwayat-subtitle" class="text-xs sm:text-sm text-slate-500">Daftar Berita Acara Revisi Data.</p>
             </div>
+            <div class="w-full sm:w-72">
+              <input
+                id="search-riwayat-input"
+                type="text"
+                placeholder="Cari tanggal, toko, bagian, permohonan..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
 
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse min-w-[760px]">
+              <table class="w-full text-left border-collapse min-w-[680px]">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <th class="py-3 px-3.5">Tanggal</th>
@@ -641,65 +671,68 @@
         </section>
 
         <!-- SECTION 4: MASTERTOKO (KHUSUS ADMIN) -->
-        <section id="section-mastertoko" class="app-section hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-1">Kelola Mastertoko</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mb-4">Tambah atau perbarui data toko (<span class="font-mono text-xs">kdtk</span>, <span class="font-mono text-xs">Namatoko</span>, <span class="font-mono text-xs">NIK</span>, <span class="font-mono text-xs">NamaAS</span>).</p>
+        <section id="section-mastertoko" class="app-section hidden space-y-5 sm:space-y-6">
+          <div>
+            <h2 class="text-lg sm:text-2xl font-bold text-slate-900">Mastertoko</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Kelola data master toko (kdtk, Namatoko, NIK, NamaAS).</p>
+          </div>
 
-            <form id="toko-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
+            <h3 class="font-semibold text-sm sm:text-base text-slate-900 mb-4">Tambah / Edit Data Toko</h3>
+            <form id="toko-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <label for="toko-kdtk" class="block text-xs font-semibold text-slate-700 mb-1">kdtk</label>
+                <label for="toko-kdtk" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">kdtk <span class="text-rose-600">*</span></label>
                 <input
                   id="toko-kdtk"
                   type="text"
                   required
                   placeholder="Contoh: T004"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
-                <label for="toko-nama" class="block text-xs font-semibold text-slate-700 mb-1">Namatoko</label>
+                <label for="toko-nama" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">Namatoko <span class="text-rose-600">*</span></label>
                 <input
                   id="toko-nama"
                   type="text"
                   required
-                  placeholder="Nama Toko"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Contoh: Toko Malioboro"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
-                <label for="toko-nik" class="block text-xs font-semibold text-slate-700 mb-1">NIK</label>
+                <label for="toko-nik" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">NIK <span class="text-rose-600">*</span></label>
                 <input
                   id="toko-nik"
                   type="text"
                   required
-                  placeholder="NIK Penanggung Jawab"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Contoh: 2011223344"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
-                <label for="toko-namaas" class="block text-xs font-semibold text-slate-700 mb-1">NamaAS</label>
+                <label for="toko-namaas" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">NamaAS <span class="text-rose-600">*</span></label>
                 <input
                   id="toko-namaas"
                   type="text"
                   required
-                  placeholder="Nama Area Supervisor"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Contoh: Rina Kusuma"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
-              <div class="flex gap-2">
-                <button
-                  type="submit"
-                  class="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 text-xs sm:text-sm transition cursor-pointer"
-                >
-                  Simpan Toko
-                </button>
+              <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap justify-end gap-2">
                 <button
                   id="toko-cancel-btn"
                   type="button"
-                  class="hidden rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium py-2 px-3 text-xs sm:text-sm cursor-pointer"
+                  class="hidden rounded-xl border border-slate-300 hover:bg-slate-50 px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer"
                 >
-                  Batal
+                  Batal Edit
+                </button>
+                <button
+                  type="submit"
+                  class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
+                >
+                  Simpan Toko
                 </button>
               </div>
             </form>
@@ -707,7 +740,7 @@
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse min-w-[640px]">
+              <table class="w-full text-left border-collapse min-w-[560px]">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                     <th class="py-3 px-4">kdtk</th>
@@ -724,55 +757,59 @@
         </section>
 
         <!-- SECTION 5: LOGUSER (KHUSUS ADMIN) -->
-        <section id="section-loguser" class="app-section hidden space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
-            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-1">Kelola LogUSer</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mb-4">Atur akun login (<span class="font-mono text-xs">USER</span>, <span class="font-mono text-xs">PASSWORD</span>, dan <span class="font-mono text-xs">ROLE</span>: <span class="font-semibold">Admin</span> atau <span class="font-semibold">User</span>).</p>
+        <section id="section-loguser" class="app-section hidden space-y-5 sm:space-y-6">
+          <div>
+            <h2 class="text-lg sm:text-2xl font-bold text-slate-900">LogUSer</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Kelola akun login pengguna (USER, PASSWORD, ROLE).</p>
+          </div>
 
-            <form id="user-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-6">
+            <h3 class="font-semibold text-sm sm:text-base text-slate-900 mb-4">Tambah / Edit Akun LogUSer</h3>
+            <form id="user-form" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label for="loguser-user" class="block text-xs font-semibold text-slate-700 mb-1">USER</label>
+                <label for="loguser-user" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">USER <span class="text-rose-600">*</span></label>
                 <input
                   id="loguser-user"
                   type="text"
                   required
-                  placeholder="Contoh: 2011223344"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Contoh: 2011223344 atau admin01"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
-                <label for="loguser-password" class="block text-xs font-semibold text-slate-700 mb-1">PASSWORD</label>
+                <label for="loguser-password" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">PASSWORD <span class="text-rose-600">*</span></label>
                 <input
                   id="loguser-password"
                   type="text"
                   required
-                  placeholder="Password akun"
-                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  placeholder="Masukkan password"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
               <div>
-                <label for="loguser-role" class="block text-xs font-semibold text-slate-700 mb-1">ROLE</label>
+                <label for="loguser-role" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1">ROLE <span class="text-rose-600">*</span></label>
                 <select
                   id="loguser-role"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option value="User">User</option>
                   <option value="Admin">Admin</option>
                 </select>
               </div>
-              <div class="flex gap-2">
-                <button
-                  type="submit"
-                  class="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 text-xs sm:text-sm transition cursor-pointer"
-                >
-                  Simpan User
-                </button>
+              <div class="sm:col-span-3 flex flex-wrap justify-end gap-2">
                 <button
                   id="user-cancel-btn"
                   type="button"
-                  class="hidden rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium py-2 px-3 text-xs sm:text-sm cursor-pointer"
+                  class="hidden rounded-xl border border-slate-300 hover:bg-slate-50 px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer"
                 >
-                  Batal
+                  Batal Edit
+                </button>
+                <button
+                  type="submit"
+                  class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
+                >
+                  Simpan User
                 </button>
               </div>
             </form>
@@ -804,7 +841,7 @@
       <div class="bg-white px-4 sm:px-6 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="font-bold text-slate-900 text-sm sm:text-base">Preview Dokumen Berita Acara</h3>
-          <p class="text-[11px] sm:text-xs text-slate-500">Format resmi BERITA ACARA REVISI DATA</p>
+          <p class="text-[11px] sm:text-xs text-slate-500">Format resmi BERITA ACARA INTERVENSI DATA</p>
         </div>
         <div class="flex items-center gap-2 ml-auto">
           <button
@@ -902,6 +939,8 @@
     let editingTokoCode = null;
     let editingUserName = null;
     let currentPreviewData = null;
+    let topTokoChartInstance = null;
+    let topUserChartInstance = null;
 
     function saveDatabase() {
       try {
@@ -1639,11 +1678,335 @@
       const tokoList = db.Mastertoko || [];
       const userList = db.LogUSer || [];
 
-      document.getElementById('stat-total-ba').textContent = baList.length;
-      document.getElementById('stat-total-toko').textContent = tokoList.length;
-      document.getElementById('stat-total-user').textContent = userList.length;
+      const totalBaEl = document.getElementById('stat-total-ba');
+      const totalTokoEl = document.getElementById('stat-total-toko');
+      const totalUserEl = document.getElementById('stat-total-user');
+      if (totalBaEl) totalBaEl.textContent = baList.length;
+      if (totalTokoEl) totalTokoEl.textContent = tokoList.length;
+      if (totalUserEl) totalUserEl.textContent = userList.length;
+
+      // Plugin kustom Chart.js untuk menggambar garis penunjuk (leader line) dan kotak data callout pada Pie 2-D
+      const pieCalloutPlugin = {
+        id: 'pieCalloutLabels',
+        afterDatasetsDraw(chart) {
+          if (chart.config.type !== 'pie') return;
+          const { ctx, chartArea } = chart;
+          const dataset = chart.data.datasets && chart.data.datasets[0];
+          const meta = chart.getDatasetMeta(0);
+          if (!dataset || !meta || !meta.data || !meta.data.length) return;
+
+          const rawValues = dataset.data.map((v) => Number(v) || 0);
+          const total = rawValues.reduce((acc, n) => acc + n, 0);
+          if (total <= 0) return;
+
+          ctx.save();
+          ctx.font = '600 10.5px Inter, -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.textBaseline = 'middle';
+
+          const leftLabels = [];
+          const rightLabels = [];
+
+          meta.data.forEach((arc, index) => {
+            const val = rawValues[index];
+            if (val <= 0) return;
+
+            const pct = ((val / total) * 100).toFixed(1).replace('.', ',');
+            const fullLabel = String(chart.data.labels[index] || '');
+            const shortLabel = fullLabel.length > 22 ? `${fullLabel.slice(0, 20)}...` : fullLabel;
+            const text = `${shortLabel}: ${val} (${pct}%)`;
+
+            const angle = (arc.startAngle + arc.endAngle) / 2;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const outerRadius = arc.outerRadius;
+
+            const startX = arc.x + cos * outerRadius;
+            const startY = arc.y + sin * outerRadius;
+            const elbowRadius = outerRadius + 14;
+            const elbowX = arc.x + cos * elbowRadius;
+            const elbowY = arc.y + sin * elbowRadius;
+
+            const isRight = cos >= 0;
+            const textWidth = ctx.measureText(text).width;
+            const boxPaddingX = 6;
+            const boxHeight = 18;
+            const boxWidth = textWidth + boxPaddingX * 2;
+            const leaderEndX = isRight ? elbowX + 10 : elbowX - 10;
+
+            let boxX = isRight ? leaderEndX + 2 : leaderEndX - boxWidth - 2;
+            if (chartArea) {
+              boxX = Math.max(chartArea.left + 4, Math.min(chartArea.right - boxWidth - 4, boxX));
+            }
+
+            const sliceColor = Array.isArray(dataset.backgroundColor)
+              ? dataset.backgroundColor[index % dataset.backgroundColor.length]
+              : '#334155';
+
+            const item = {
+              text,
+              startX,
+              startY,
+              elbowX,
+              elbowY,
+              leaderEndX,
+              boxX,
+              boxY: elbowY - boxHeight / 2,
+              boxWidth,
+              boxHeight,
+              strokeColor: sliceColor
+            };
+
+            if (isRight) {
+              rightLabels.push(item);
+            } else {
+              leftLabels.push(item);
+            }
+          });
+
+          const resolveVerticalCollisions = (items, boxHeight) => {
+            items.sort((a, b) => a.boxY - b.boxY);
+            const minGap = boxHeight + 4;
+            const minY = chartArea ? chartArea.top + 6 : 6;
+            const maxY = chartArea ? chartArea.bottom - boxHeight - 6 : 260;
+
+            for (let i = 1; i < items.length; i++) {
+              if (items[i].boxY < items[i - 1].boxY + minGap) {
+                items[i].boxY = items[i - 1].boxY + minGap;
+              }
+            }
+            if (items.length > 0 && items[items.length - 1].boxY > maxY) {
+              items[items.length - 1].boxY = maxY;
+              for (let i = items.length - 2; i >= 0; i--) {
+                if (items[i].boxY > items[i + 1].boxY - minGap) {
+                  items[i].boxY = items[i + 1].boxY - minGap;
+                }
+              }
+            }
+            items.forEach((item) => {
+              item.boxY = Math.max(minY, item.boxY);
+              item.elbowY = item.boxY + boxHeight / 2;
+            });
+          };
+
+          resolveVerticalCollisions(rightLabels, 18);
+          resolveVerticalCollisions(leftLabels, 18);
+
+          [...rightLabels, ...leftLabels].forEach((item) => {
+            ctx.beginPath();
+            ctx.moveTo(item.startX, item.startY);
+            ctx.lineTo(item.elbowX, item.elbowY);
+            ctx.lineTo(item.leaderEndX, item.elbowY);
+            ctx.strokeStyle = item.strokeColor;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+            ctx.strokeStyle = item.strokeColor;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(item.boxX, item.boxY, item.boxWidth, item.boxHeight, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'left';
+            ctx.fillText(item.text, item.boxX + 6, item.boxY + item.boxHeight / 2 + 0.5);
+          });
+
+          ctx.restore();
+        }
+      };
+
+      // Hitung Top 5 Toko terbanyak pembuat BA
+      const tokoCountMap = new Map();
+      baList.forEach((item) => {
+        const kd = String(item.kdtk || '').trim().toUpperCase();
+        const nama = String(item.namatoko || '').trim();
+        const key = kd || nama || 'Tanpa Kode Toko';
+        const masterToko = tokoList.find(
+          (t) => String(t.kdtk || '').trim().toUpperCase() === kd
+        );
+        const resolvedNama = nama || (masterToko ? String(masterToko.Namatoko || '').trim() : '');
+        const label = [kd, resolvedNama].filter(Boolean).join(' - ') || 'Tanpa Kode Toko';
+
+        const prev = tokoCountMap.get(key) || { label, count: 0 };
+        tokoCountMap.set(key, {
+          label: prev.label || label,
+          count: prev.count + 1
+        });
+      });
+
+      const topToko = Array.from(tokoCountMap.values())
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+        .slice(0, 5);
+
+      const tokoCanvas = document.getElementById('chart-top-toko');
+      if (tokoCanvas && typeof window.Chart === 'function') {
+        if (topTokoChartInstance) {
+          topTokoChartInstance.destroy();
+          topTokoChartInstance = null;
+        }
+        const ctxToko = tokoCanvas.getContext('2d');
+        const tokoColors = [
+          'rgba(79, 70, 229, 0.92)',
+          'rgba(14, 165, 233, 0.92)',
+          'rgba(16, 185, 129, 0.92)',
+          'rgba(245, 158, 11, 0.92)',
+          'rgba(244, 63, 94, 0.92)'
+        ];
+        topTokoChartInstance = new window.Chart(ctxToko, {
+          type: 'pie',
+          plugins: [pieCalloutPlugin],
+          data: {
+            labels: topToko.length > 0 ? topToko.map((t) => t.label) : ['Belum ada data'],
+            datasets: [
+              {
+                label: 'Jumlah BA',
+                data: topToko.length > 0 ? topToko.map((t) => t.count) : [1],
+                backgroundColor: tokoColors,
+                borderColor: '#ffffff',
+                borderWidth: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+              padding: {
+                top: 20,
+                bottom: 14,
+                left: 56,
+                right: 56
+              }
+            },
+            plugins: {
+              legend: {
+                display: false
+              },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                padding: 10,
+                cornerRadius: 8
+              }
+            }
+          }
+        });
+      }
+
+      const topTokoBody = document.getElementById('dashboard-top-toko-body');
+      if (topTokoBody) {
+        if (topToko.length === 0) {
+          topTokoBody.innerHTML = `<tr><td colspan="3" class="py-5 px-4 text-center text-slate-400">Belum ada data Berita Acara.</td></tr>`;
+        } else {
+          topTokoBody.innerHTML = topToko
+            .map(
+              (row, idx) => `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-2.5 px-4 font-semibold text-slate-500">${idx + 1}</td>
+                <td class="py-2.5 px-4 font-medium text-slate-800">${escapeHtml(row.label)}</td>
+                <td class="py-2.5 px-4 text-right font-bold text-indigo-700 whitespace-nowrap">${row.count}</td>
+              </tr>
+            `
+            )
+            .join('');
+        }
+      }
+
+      // Hitung Top 5 USER (NIK - Nama) terbanyak pembuat BA
+      const userCountMap = new Map();
+      baList.forEach((item) => {
+        const rawUser = String(item.createdBy || '').trim();
+        const key = rawUser.toLowerCase() || 'unknown';
+        const displayUser = rawUser ? getDisplayNameFromMastertoko(rawUser) : '-';
+
+        const prev = userCountMap.get(key) || { label: displayUser, count: 0 };
+        userCountMap.set(key, {
+          label: prev.label || displayUser,
+          count: prev.count + 1
+        });
+      });
+
+      const topUser = Array.from(userCountMap.values())
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+        .slice(0, 5);
+
+      const userCanvas = document.getElementById('chart-top-user');
+      if (userCanvas && typeof window.Chart === 'function') {
+        if (topUserChartInstance) {
+          topUserChartInstance.destroy();
+          topUserChartInstance = null;
+        }
+        const ctxUser = userCanvas.getContext('2d');
+        const userColors = [
+          'rgba(5, 150, 105, 0.92)',
+          'rgba(99, 102, 241, 0.92)',
+          'rgba(217, 119, 6, 0.92)',
+          'rgba(225, 29, 72, 0.92)',
+          'rgba(2, 132, 199, 0.92)'
+        ];
+        topUserChartInstance = new window.Chart(ctxUser, {
+          type: 'pie',
+          plugins: [pieCalloutPlugin],
+          data: {
+            labels: topUser.length > 0 ? topUser.map((u) => u.label) : ['Belum ada data'],
+            datasets: [
+              {
+                label: 'Jumlah BA',
+                data: topUser.length > 0 ? topUser.map((u) => u.count) : [1],
+                backgroundColor: userColors,
+                borderColor: '#ffffff',
+                borderWidth: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: {
+              padding: {
+                top: 20,
+                bottom: 14,
+                left: 56,
+                right: 56
+              }
+            },
+            plugins: {
+              legend: {
+                display: false
+              },
+              tooltip: {
+                backgroundColor: '#0f172a',
+                padding: 10,
+                cornerRadius: 8
+              }
+            }
+          }
+        });
+      }
+
+      const topUserBody = document.getElementById('dashboard-top-user-body');
+      if (topUserBody) {
+        if (topUser.length === 0) {
+          topUserBody.innerHTML = `<tr><td colspan="3" class="py-5 px-4 text-center text-slate-400">Belum ada data Berita Acara.</td></tr>`;
+        } else {
+          topUserBody.innerHTML = topUser
+            .map(
+              (row, idx) => `
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-2.5 px-4 font-semibold text-slate-500">${idx + 1}</td>
+                <td class="py-2.5 px-4 font-medium text-slate-800">${escapeHtml(row.label)}</td>
+                <td class="py-2.5 px-4 text-right font-bold text-emerald-700 whitespace-nowrap">${row.count}</td>
+              </tr>
+            `
+            )
+            .join('');
+        }
+      }
 
       const recentBody = document.getElementById('dashboard-recent-body');
+      if (!recentBody) return;
+
       const recent = [...baList].slice(-5).reverse();
 
       if (recent.length === 0) {
@@ -1723,6 +2086,7 @@
 
     function renderUserBaHistory() {
       const tbody = document.getElementById('riwayat-table-body');
+      if (!tbody) return;
       const query = String(document.getElementById('search-riwayat-input')?.value || '').trim().toLowerCase();
       const isAdmin = currentUser && isAdminRole(currentUser.ROLE);
 
