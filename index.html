@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Berita Acara Interbensi Data</title>
+  <title>Portal Berita Acara Closing</title>
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- html2canvas & jsPDF untuk ekspor PDF A4 presisi tanpa terpotong -->
@@ -48,38 +48,165 @@
       text-align: center;
       font-size: 16px;
       font-weight: 700;
-      letter-spacing: 0.4px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid #0f172a;
+      letter-spacing: 0.3px;
+      padding-bottom: 14px;
+      border-bottom: 3px solid #0f172a;
       margin-bottom: 18px;
       text-transform: uppercase;
     }
 
     .ba-section-heading {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #0f172a;
-      margin-top: 14px;
-      margin-bottom: 6px;
+      margin-top: 10px;
+      margin-bottom: 4px;
     }
 
     .ba-info-table {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      font-size: 12px;
+      font-size: 11.5px;
       line-height: 1.45;
     }
 
     .ba-info-table td {
-      padding: 3px 2px;
+      padding: 2.5px 2px;
       vertical-align: top;
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
 
     .ba-info-label {
-      width: 170px;
+      width: 135px;
+      color: #0f172a;
+      font-weight: 500;
+    }
+
+    .ba-info-colon {
+      width: 14px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .ba-info-value {
+      color: #0f172a;
+    }
+
+    .ba-spacer-row td {
+      height: 18px;
+    }
+
+    .ba-dotted {
+      display: inline-block;
+      width: 340px;
+      max-width: 100%;
+      border-bottom: 1.5px dotted #1e293b;
+      height: 12px;
+      vertical-align: bottom;
+    }
+
+    .ba-sign-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-top: 14px;
+      font-size: 10.5px;
+      border: 1.5px solid #475569;
+    }
+
+    .ba-sign-table th,
+    .ba-sign-table td {
+      border: 1px solid #64748b;
+      padding: 6px 8px;
+      text-align: center;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+
+    .ba-sign-table th {
+      background-color: #ffffff;
+      font-weight: 700;
+      font-size: 11px;
+      color: #0f172a;
+    }
+
+    .ba-sign-cell {
+      height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ba-sign-date {
+      font-size: 10px;
+      color: #1e293b;
+      text-align: center;
+      width: 100%;
+    }
+
+    .ba-sign-bottom {
+      width: 100%;
+      text-align: center;
+    }
+
+    .ba-sign-name {
+      font-size: 10.5px;
+      color: #0f172a;
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+
+    .ba-sign-role {
+      font-size: 9.5px;
+      font-weight: 500;
+      color: #0f172a;
+    }
+
+    .ba-note-box {
+      margin-top: 8px;
+      font-size: 9.5px;
+      line-height: 1.4;
+      color: #1e293b;
+    }
+
+    .ba-note-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .ba-note-list {
+      margin: 0;
+      padding-left: 14px;
+    }
+
+    .ba-section-heading {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    .ba-info-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .ba-info-table td {
+      padding: 2.5px 2px;
+      vertical-align: top;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .ba-info-label {
+      width: 145px;
       color: #0f172a;
       font-weight: 500;
     }
@@ -98,7 +225,7 @@
       display: inline-block;
       width: 100%;
       border-bottom: 1px dotted #475569;
-      height: 14px;
+      height: 13px;
       vertical-align: bottom;
     }
 
@@ -106,9 +233,73 @@
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      margin-top: 18px;
-      font-size: 11px;
+      margin-top: 14px;
+      font-size: 10.5px;
       border: 1.5px solid #0f172a;
+    }
+
+    .ba-sign-table th,
+    .ba-sign-table td {
+      border: 1.5px solid #0f172a;
+      padding: 6px 8px;
+      text-align: center;
+      vertical-align: top;
+      word-wrap: break-word;
+    }
+
+    .ba-sign-table th {
+      background-color: #ffffff;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .ba-sign-date {
+      font-size: 10px;
+      color: #0f172a;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .ba-sign-line-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: #0f172a;
+      text-align: left;
+    }
+
+    .ba-sign-dots {
+      flex: 1;
+      border-bottom: 1px dotted #0f172a;
+      height: 11px;
+      display: inline-block;
+    }
+
+    .ba-sign-role-inline {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ba-sign-role-below {
+      font-size: 10px;
+      font-weight: 600;
+      color: #0f172a;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    .ba-note-box {
+      margin-top: 12px;
+      font-size: 10px;
+      line-height: 1.45;
+      color: #0f172a;
+    }
+
+    .ba-note-list {
+      margin: 2px 0 0 0;
+      padding-left: 16px;
     }
 
     .ba-sign-table th,
@@ -189,7 +380,7 @@
         <div class="inline-flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-600 text-white font-bold text-lg sm:text-xl shadow-lg shadow-indigo-600/30 mb-3">
           BA
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Portal Berita Acara Intervensi Data</h1>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Portal Berita Acara Closing</h1>
         <p class="text-xs sm:text-sm text-slate-500 mt-1">Masuk menggunakan akun <span class="font-semibold text-slate-700">LogUSer</span></p>
       </div>
 
@@ -252,7 +443,7 @@
             BA
           </div>
           <div class="min-w-0">
-            <span class="font-bold text-sm sm:text-base tracking-tight block leading-tight truncate">Berita Acara Intervensi Data </span>
+            <span class="font-bold text-sm sm:text-base tracking-tight block leading-tight truncate">Berita Acara Closing</span>
             <span id="header-role-badge" class="inline-block text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 mt-0.5">
               ROLE
             </span>
@@ -465,7 +656,7 @@
                 <span id="form-mode-badge" class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 mb-1">
                   Form Input Baru
                 </span>
-                <h2 class="text-lg sm:text-xl font-bold text-slate-900">BERITA ACARA INTERVENSI DATA</h2>
+                <h2 class="text-lg sm:text-xl font-bold text-slate-900">BERITA ACARA REVISI DATA</h2>
                 <p class="text-xs sm:text-sm text-slate-500">Lengkapi bagian <strong>Pihak yang mengajukan</strong>.</p>
               </div>
               <button
@@ -841,7 +1032,7 @@
       <div class="bg-white px-4 sm:px-6 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="font-bold text-slate-900 text-sm sm:text-base">Preview Dokumen Berita Acara</h3>
-          <p class="text-[11px] sm:text-xs text-slate-500">Format resmi BERITA ACARA INTERVENSI DATA</p>
+          <p class="text-[11px] sm:text-xs text-slate-500">Format resmi BERITA ACARA REVISI DATA</p>
         </div>
         <div class="flex items-center gap-2 ml-auto">
           <button
@@ -1428,9 +1619,7 @@
 
     function buildBaDocumentHtml(data) {
       const d = data || {};
-      const unitLine = d.unitText
-        ? escapeHtml(d.unitText)
-        : '<span class="ba-dotted"></span>';
+      const unitValue = [d.kdtk, d.namatoko, d.unitText].filter(Boolean).join(' - ');
 
       return `
         <div class="ba-title">BERITA ACARA REVISI DATA</div>
@@ -1444,14 +1633,9 @@
               <td class="ba-info-value">${escapeHtml(d.tanggalDibuat || '')}</td>
             </tr>
             <tr>
-              <td class="ba-info-label">Kode / Nama Toko</td>
+              <td class="ba-info-label">Unit</td>
               <td class="ba-info-colon">:</td>
-              <td class="ba-info-value">${escapeHtml([d.kdtk, d.namatoko].filter(Boolean).join(' - '))}</td>
-            </tr>
-            <tr>
-              <td class="ba-info-label"></td>
-              <td class="ba-info-colon">:</td>
-              <td class="ba-info-value">${unitLine}</td>
+              <td class="ba-info-value">${escapeHtml(unitValue)}</td>
             </tr>
             <tr>
               <td class="ba-info-label">Bagian</td>
@@ -1463,15 +1647,27 @@
               <td class="ba-info-colon">:</td>
               <td class="ba-info-value">${escapeHtml(d.permohonan || '')}</td>
             </tr>
+            <tr class="ba-spacer-row">
+              <td colspan="3"></td>
+            </tr>
             <tr>
               <td class="ba-info-label">Alasan</td>
               <td class="ba-info-colon">:</td>
               <td class="ba-info-value">${escapeHtml(d.alasan || '')}</td>
             </tr>
+            <tr class="ba-spacer-row">
+              <td colspan="3"></td>
+            </tr>
+            <tr class="ba-spacer-row">
+              <td colspan="3"></td>
+            </tr>
             <tr>
               <td class="ba-info-label">Seharusnya</td>
               <td class="ba-info-colon">:</td>
               <td class="ba-info-value">${escapeHtml(d.seharusnya || '')}</td>
+            </tr>
+            <tr class="ba-spacer-row">
+              <td colspan="3"></td>
             </tr>
             <tr>
               <td class="ba-info-label">Komitmen Anda</td>
@@ -1481,11 +1677,11 @@
           </tbody>
         </table>
 
-        <div class="ba-section-heading">Pihak IT</div>
+        <div class="ba-section-heading" style="margin-top: 26px;">Pihak IT</div>
         <table class="ba-info-table">
           <tbody>
             <tr>
-              <td class="ba-info-label">No. Tiket. IT</td>
+              <td class="ba-info-label">Dept. IT</td>
               <td class="ba-info-colon">:</td>
               <td class="ba-info-value"><span class="ba-dotted"></span></td>
             </tr>
@@ -1516,63 +1712,78 @@
           <tbody>
             <tr>
               <td>
-                <div class="ba-sign-date">Tanggal:......</div>
-                <div class="ba-sign-name">(.................................)</div>
-                <div class="ba-sign-role">Vice Dir/Exc Dir/Sr. Mgr</div>
+                <div class="ba-sign-cell">
+                  <div class="ba-sign-date">Tanggal:...........</div>
+                  <div class="ba-sign-bottom">
+                    <div class="ba-sign-name">(..........................)</div>
+                    <div class="ba-sign-role">Vice Dir/Exc Dir/Sr. Mgr</div>
+                  </div>
+                </div>
               </td>
               <td>
-                <div class="ba-sign-date">Tanggal:......</div>
-                <div class="ba-sign-name">(.................................)</div>
-                <div class="ba-sign-role">Manager</div>
+                <div class="ba-sign-cell">
+                  <div class="ba-sign-date">Tanggal:...........</div>
+                  <div class="ba-sign-bottom">
+                    <div class="ba-sign-name">(..&nbsp;&nbsp;..)</div>
+                    <div class="ba-sign-role">Manager</div>
+                  </div>
+                </div>
               </td>
               <td>
-                <div class="ba-sign-date">Tanggal:......</div>
-                <div class="ba-sign-name">(.................................)</div>
-                <div class="ba-sign-role">User</div>
+                <div class="ba-sign-cell">
+                  <div class="ba-sign-date">Tanggal:..........</div>
+                  <div class="ba-sign-bottom">
+                    <div class="ba-sign-name">(..&nbsp;&nbsp;........)</div>
+                    <div class="ba-sign-role">User</div>
+                  </div>
+                </div>
               </td>
             </tr>
-          </tbody>
-        </table>
-
-        <table class="ba-sign-table">
-          <thead>
             <tr>
               <th colspan="2">Pihak IT</th>
-              <th colspan="2">Pihak OPR HO</th>
+              <th>Pihak OPR HO</th>
             </tr>
-          </thead>
-          <tbody>
             <tr>
               <td>
-                <div class="ba-sign-date">Tanggal:......</div>
-                <div class="ba-sign-name">(.................................)</div>
-                <div class="ba-sign-role">Mgr IT/SPV IT</div>
+                <div class="ba-sign-cell">
+                  <div class="ba-sign-date">Tanggal:..........</div>
+                  <div class="ba-sign-bottom">
+                    <div class="ba-sign-name">(..........................)</div>
+                    <div class="ba-sign-role">Vice Dir/Exc Dir/Sr. Mgr</div>
+                  </div>
+                </div>
               </td>
               <td>
-                <div class="ba-sign-date">Tanggal:......</div>
-                <div class="ba-sign-name">(.................................)</div>
-                <div class="ba-sign-role">Staff IT</div>
+                <div class="ba-sign-cell">
+                  <div class="ba-sign-date">Tanggal:..........</div>
+                  <div class="ba-sign-bottom">
+                    <div class="ba-sign-name">(..........................)</div>
+                    <div class="ba-sign-role">Manager</div>
+                  </div>
+                </div>
               </td>
               <td>
-                <div class="ba-sign-date">Tanggal:......</div>
-                <div class="ba-sign-name">(.................................)</div>
-                <div class="ba-sign-role">Manager</div>
-              </td>
-              <td>
-                <div class="ba-sign-date">Tanggal:......</div>
-                <div class="ba-sign-name">(.................................)</div>
-                <div class="ba-sign-role">Staff/SPV</div>
+                <div class="ba-sign-cell">
+                  <div class="ba-sign-date">Tanggal:..........</div>
+                  <div class="ba-sign-bottom">
+                    <div class="ba-sign-name">(.........................)</div>
+                    <div class="ba-sign-role">Vice Director OPR - Commercial</div>
+                  </div>
+                </div>
               </td>
             </tr>
           </tbody>
         </table>
 
         <div class="ba-note-box">
-          <div><strong>Catatan :</strong></div>
-          <div>1. Jika revisi data diajukan oleh pihak cabang/toko maka yang menandatangani adalah pihak cabang/toko (Manager cabang / Area Supervisor)</div>
-          <div>2. Jika revisi data diajukan oleh bagian/departemen HO maka yang menandatangani adalah pihak HO (Manager / Vice Dir/Exc Dir/Sr. Mgr)</div>
-          <div>3. Revisi data yang berkaitan dengan laporan keuangan/akuntansi (seperti: stock opname, sales, retur, dll) harus diketahui oleh pihak OPR HO / Accounting</div>
-          <div>4. Dokumen asli disimpan oleh bagian IT dan salinan dikirimkan kepada pihak yang mengajukan</div>
+          <div class="ba-note-title">Catatan:</div>
+          <ol class="ba-note-list">
+            <li>Tuliskan Nama jelas dan tanda tangan (bukan paraf)</li>
+            <li>Persetujuan pengajuan minimal Sr. Mgr</li>
+            <li>No. Berita Acara digenerate oleh penerima Berita Acara</li>
+            <li>Format nomor berita acara [DEPT]/MMM-YY/[9999] Contoh : SSD6/SEP-24/0001</li>
+            <li>BA dari cabang harus diteruskan ke departemen terkait yang ada di HO untuk tanda tangan</li>
+          </ol>
         </div>
       `;
     }
